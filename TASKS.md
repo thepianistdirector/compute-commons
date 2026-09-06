@@ -152,7 +152,7 @@ Exact functional commands, fixtures and paths must be ratified in the execution 
 
 ## W2-T2 — Serve the reference model and batch job
 
-**Wave:** W2 · **Prerequisites:** W1-T1, W1-T2
+**Wave:** W2 · **Prerequisites:** W1-T1, W1-T2, W2-T1
 
 Integrate existing runtimes through a narrow adapter.
 
@@ -248,7 +248,7 @@ Exact functional commands, fixtures and paths must be ratified in the execution 
 
 ## W3-T2 — Meter resource use and explain placement
 
-**Wave:** W3 · **Prerequisites:** W2-T1, W2-T2
+**Wave:** W3 · **Prerequisites:** W2-T1, W2-T2, W3-T1
 
 Record actual runtime, capacity and declared operator cost assumptions.
 
@@ -344,7 +344,7 @@ Exact functional commands, fixtures and paths must be ratified in the execution 
 
 ## W4-T2 — Build operator health and upgrade flows
 
-**Wave:** W4 · **Prerequisites:** W3-T1, W3-T2
+**Wave:** W4 · **Prerequisites:** W3-T1, W3-T2, W4-T1
 
 Expose node health, drain, compatible upgrades and backup requirements.
 
@@ -440,7 +440,7 @@ Exact functional commands, fixtures and paths must be ratified in the execution 
 
 ## W5-T2 — Prototype cooperation between trusted pools
 
-**Wave:** W5 · **Prerequisites:** W4-T1, W4-T2
+**Wave:** W5 · **Prerequisites:** W4-T1, W4-T2, W5-T1
 
 Define explicit job handoff and accounting between two operators.
 
@@ -536,7 +536,7 @@ Exact functional commands, fixtures and paths must be ratified in the execution 
 
 ## W6-T2 — Package installation and recovery guidance
 
-**Wave:** W6 · **Prerequisites:** W5-T1, W5-T2
+**Wave:** W6 · **Prerequisites:** W5-T1, W5-T2, W6-T1
 
 Document supported deployment, key ownership and failure drills.
 
