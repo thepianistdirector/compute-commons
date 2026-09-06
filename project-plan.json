@@ -1,0 +1,251 @@
+{
+  "name": "Compute Commons",
+  "slug": "compute-commons",
+  "stage": "Planning only — no product implementation",
+  "waves": [
+    {
+      "id": "W1",
+      "title": "An honest pool contract",
+      "outcome": "Define supported jobs, ownership and trust.",
+      "taskIds": [
+        "W1-T1",
+        "W1-T2"
+      ]
+    },
+    {
+      "id": "W2",
+      "title": "A small trusted pool",
+      "outcome": "Implement placement and a complete first job.",
+      "taskIds": [
+        "W2-T1",
+        "W2-T2"
+      ]
+    },
+    {
+      "id": "W3",
+      "title": "Failure is part of the product",
+      "outcome": "Make cancellation and node loss understandable.",
+      "taskIds": [
+        "W3-T1",
+        "W3-T2"
+      ]
+    },
+    {
+      "id": "W4",
+      "title": "Operate a real cooperative",
+      "outcome": "Add ownership, quotas and privacy boundaries.",
+      "taskIds": [
+        "W4-T1",
+        "W4-T2"
+      ]
+    },
+    {
+      "id": "W5",
+      "title": "Grow the compatibility ecosystem",
+      "outcome": "Make contributed hardware and runtimes supportable.",
+      "taskIds": [
+        "W5-T1",
+        "W5-T2"
+      ]
+    },
+    {
+      "id": "W6",
+      "title": "Useful capacity, measured honestly",
+      "outcome": "Validate economics and usability with operators.",
+      "taskIds": [
+        "W6-T1",
+        "W6-T2"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "W1-T1",
+      "wave": "W1",
+      "title": "Specify device and workload capabilities",
+      "goal": "Model memory, runtime, model license, network and data-handling constraints.",
+      "acceptanceCriteria": [
+        "An incompatible job is rejected with a clear explanation before consuming resources.",
+        "A device owner can limit allowed workloads and withdraw future capacity."
+      ],
+      "dependencies": [],
+      "status": "PLANNED",
+      "body": "Model memory, runtime, model license, network and data-handling constraints.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W1-T2",
+      "wave": "W1",
+      "title": "Define baseline performance experiments",
+      "goal": "Choose one inference model and one batch workload on documented hardware.",
+      "acceptanceCriteria": [
+        "Experiments compare local execution and the proposed pool using equivalent inputs.",
+        "Publish measurement methods without promising a speedup in advance."
+      ],
+      "dependencies": [
+        "W1-T1"
+      ],
+      "status": "PLANNED",
+      "body": "Choose one inference model and one batch workload on documented hardware.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W2-T1",
+      "wave": "W2",
+      "title": "Register nodes and schedule compatible work",
+      "goal": "Build authenticated node registration and bounded admission control.",
+      "acceptanceCriteria": [
+        "Only approved nodes receive jobs and each job respects its declared resource limits.",
+        "Overloaded or incompatible nodes are excluded with visible reasons."
+      ],
+      "dependencies": [
+        "W1-T1",
+        "W1-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Build authenticated node registration and bounded admission control.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W2-T2",
+      "wave": "W2",
+      "title": "Serve the reference model and batch job",
+      "goal": "Integrate existing runtimes through a narrow adapter.",
+      "acceptanceCriteria": [
+        "A user submits, observes and cancels both supported workload types.",
+        "The same inputs and model version produce comparable measured behavior to the baseline."
+      ],
+      "dependencies": [
+        "W1-T1",
+        "W1-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Integrate existing runtimes through a narrow adapter.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W3-T1",
+      "wave": "W3",
+      "title": "Handle node loss and supported recovery",
+      "goal": "Define restart, retry or checkpoint behavior per workload type.",
+      "acceptanceCriteria": [
+        "A killed node produces a visible recoverable or terminal state without hidden duplicate jobs.",
+        "Checkpoint support is claimed only for workloads that demonstrate restoration."
+      ],
+      "dependencies": [
+        "W2-T1",
+        "W2-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Define restart, retry or checkpoint behavior per workload type.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W3-T2",
+      "wave": "W3",
+      "title": "Meter resource use and explain placement",
+      "goal": "Record actual runtime, capacity and declared operator cost assumptions.",
+      "acceptanceCriteria": [
+        "A user can see where a job ran and why that placement was chosen.",
+        "Estimates are labeled separately from measured resource consumption."
+      ],
+      "dependencies": [
+        "W2-T1",
+        "W2-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Record actual runtime, capacity and declared operator cost assumptions.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W4-T1",
+      "wave": "W4",
+      "title": "Implement tenant and data placement controls",
+      "goal": "Isolate teams and restrict which nodes may receive their data.",
+      "acceptanceCriteria": [
+        "A job cannot cross its declared trust boundary during retry or rescheduling.",
+        "Expired access prevents new jobs and follows an explicit policy for active jobs."
+      ],
+      "dependencies": [
+        "W3-T1",
+        "W3-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Isolate teams and restrict which nodes may receive their data.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W4-T2",
+      "wave": "W4",
+      "title": "Build operator health and upgrade flows",
+      "goal": "Expose node health, drain, compatible upgrades and backup requirements.",
+      "acceptanceCriteria": [
+        "An operator can drain a node without silently losing accepted work.",
+        "A failed runtime upgrade can return the node to a supported configuration."
+      ],
+      "dependencies": [
+        "W3-T1",
+        "W3-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Expose node health, drain, compatible upgrades and backup requirements.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W5-T1",
+      "wave": "W5",
+      "title": "Publish runtime conformance and hardware profiles",
+      "goal": "Provide repeatable compatibility tests and a reference adapter.",
+      "acceptanceCriteria": [
+        "A second runtime or hardware class passes the same job lifecycle checks.",
+        "Profiles disclose model, memory, networking and performance limitations."
+      ],
+      "dependencies": [
+        "W4-T1",
+        "W4-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Provide repeatable compatibility tests and a reference adapter.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W5-T2",
+      "wave": "W5",
+      "title": "Prototype cooperation between trusted pools",
+      "goal": "Define explicit job handoff and accounting between two operators.",
+      "acceptanceCriteria": [
+        "Both operators can reconcile ownership and resource use for a transferred job.",
+        "Rejected or interrupted handoff does not lose the original job record."
+      ],
+      "dependencies": [
+        "W4-T1",
+        "W4-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Define explicit job handoff and accounting between two operators.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W6-T1",
+      "wave": "W6",
+      "title": "Run a limited institution pilot",
+      "goal": "Operate the pool for a bounded set of consented workloads.",
+      "acceptanceCriteria": [
+        "Compare throughput, latency, operator effort and cost against the baseline.",
+        "Publish cases where the pool is worse as well as where it helps."
+      ],
+      "dependencies": [
+        "W5-T1",
+        "W5-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Operate the pool for a bounded set of consented workloads.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W6-T2",
+      "wave": "W6",
+      "title": "Package installation and recovery guidance",
+      "goal": "Document supported deployment, key ownership and failure drills.",
+      "acceptanceCriteria": [
+        "An independent operator installs and restores the reference pool.",
+        "State supported trust and privacy assumptions beside the deployment instructions."
+      ],
+      "dependencies": [
+        "W5-T1",
+        "W5-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Document supported deployment, key ownership and failure drills.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    }
+  ]
+}
