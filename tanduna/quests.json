@@ -26,7 +26,10 @@
       "labels": [
         "quest",
         "good first issue"
-      ]
+      ],
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/3",
+      "status": "done",
+      "delivered_in": "https://github.com/thepianistdirector/compute-commons/pull/13"
     },
     {
       "id": "CC-Q02",
@@ -51,7 +54,9 @@
       "labels": [
         "quest",
         "good first issue"
-      ]
+      ],
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/4",
+      "status": "open"
     },
     {
       "id": "CC-Q03",
@@ -76,7 +81,10 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/5",
+      "status": "open",
+      "starting_point_branch": "task/T3-w1-baseline-benchmark"
     },
     {
       "id": "CC-Q04",
@@ -100,7 +108,10 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/6",
+      "status": "open",
+      "starting_point_branch": "task/T4-w2-control-plane"
     },
     {
       "id": "CC-Q05",
@@ -125,7 +136,9 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/7",
+      "status": "open"
     },
     {
       "id": "CC-Q06",
@@ -149,7 +162,9 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/8",
+      "status": "open"
     },
     {
       "id": "CC-Q07",
@@ -173,7 +188,9 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/9",
+      "status": "open"
     },
     {
       "id": "CC-Q08",
@@ -197,7 +214,9 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/10",
+      "status": "open"
     },
     {
       "id": "CC-Q09",
@@ -221,7 +240,9 @@
       "labels": [
         "quest",
         "good first issue"
-      ]
+      ],
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/11",
+      "status": "open"
     },
     {
       "id": "CC-Q10",
@@ -246,7 +267,9 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/12",
+      "status": "open"
     }
   ]
 }
