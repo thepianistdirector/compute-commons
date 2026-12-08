@@ -116,7 +116,7 @@
       "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/6",
       "status": "open",
       "starting_point_branch": "task/T4-w2-control-plane",
-      "wave": 3
+      "wave": 2
     },
     {
       "id": "CC-Q05",
@@ -147,7 +147,7 @@
       ],
       "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/7",
       "status": "open",
-      "wave": 4
+      "wave": 3
     },
     {
       "id": "CC-Q11",
@@ -502,7 +502,7 @@
       "id": "CC-Q21",
       "title": "Issue and store node tokens safely",
       "milestone": "Q1",
-      "wave": 3,
+      "wave": 2,
       "objective": "Each machine proves who it is with a token the operator issued. Tokens must be random, stored readable only by their owner, and never printed into logs, or the pool is not trustworthy.",
       "work_instructions": [
         "Create `src/compute_commons/tokens.py`: `new_token()` (32 bytes from `secrets`, URL-safe), `write_token_file(path, token)` creating the file with mode 0600, `read_token_file(path)` refusing files readable by group or others.",
@@ -606,7 +606,7 @@
       "id": "CC-Q24",
       "title": "Keep the pool's registry safe across control-plane restarts",
       "milestone": "Q1",
-      "wave": 3,
+      "wave": 2,
       "objective": "Restarting the control plane after an update should not forget which machines and jobs exist. This quest adds a small crash-safe store the control plane can load on start.",
       "work_instructions": [
         "Create `src/compute_commons/state_store.py` with `StateStore(path)`: `save(snapshot: dict)` writes JSON atomically (temp file, fsync, rename) and `load() -> dict | None`.",
@@ -639,7 +639,7 @@
       "id": "CC-Q25",
       "title": "Write the guide for connecting lab machines over LAN or Tailscale",
       "milestone": "Q1",
-      "wave": 3,
+      "wave": 2,
       "objective": "Most labs will run the pool on their office network or a Tailscale mesh. A clear guide keeps them from exposing the control plane to the internet by accident.",
       "work_instructions": [
         "Write `docs/guides/network-setup.md` with sections `## Same office network (LAN)`, `## Tailscale`, `## Firewall and ports`, `## Never do this`.",
@@ -808,7 +808,7 @@
       "id": "CC-Q30",
       "title": "Keep batch jobs inside their memory, time and output limits",
       "milestone": "Q1",
-      "wave": 4,
+      "wave": 3,
       "objective": "A runaway batch script must not freeze someone's workstation. This quest enforces hard limits on memory, run time and output size, and reports exactly which limit stopped the job.",
       "work_instructions": [
         "Create `src/compute_commons/adapters/batch_limits.py` with `run_limited(cmd, cwd, mem_gib, timeout_s, max_output_mib)`.",
@@ -841,7 +841,7 @@
       "id": "CC-Q31",
       "title": "Store job results with a manifest, and delete them when asked",
       "milestone": "Q1",
-      "wave": 4,
+      "wave": 3,
       "objective": "Users need their results back, and owners need to know nothing is left behind for jobs marked 'do not keep'. This quest stores each job's outputs with a manifest and honours the no-persist promise.",
       "work_instructions": [
         "Create `src/compute_commons/results.py` with `ResultStore(root)`: `put(job_id, files)`, `manifest(job_id)` (file names, sizes, SHA-256, created time), `get(job_id)` and `purge(job_id)`.",
@@ -874,7 +874,7 @@
       "id": "CC-Q32",
       "title": "Take your machine back from the pool at any moment",
       "milestone": "Q1",
-      "wave": 5,
+      "wave": 4,
       "objective": "People only share a machine they can reclaim instantly. `compute-commons node withdraw` stops new placements at once and either lets running jobs finish or cancels them, as the owner chooses.",
       "work_instructions": [
         "Add `src/compute_commons/commands/node.py` registering `node withdraw --server URL --node-id ID --token-file PATH [--cancel-running]` and `node return`.",
@@ -908,7 +908,7 @@
       "id": "CC-Q33",
       "title": "Notice when the owner is using their machine",
       "milestone": "Q1",
-      "wave": 5,
+      "wave": 3,
       "objective": "A shared workstation should step back when its owner sits down. This quest detects recent keyboard or mouse activity so the agent can pause new work without anyone pressing a button.",
       "work_instructions": [
         "Create `src/compute_commons/probe_activity.py` with `idle_seconds() -> float | None`.",
@@ -976,7 +976,7 @@
       "id": "CC-Q35",
       "title": "Keep a tamper-evident record of what the pool did",
       "milestone": "Q1",
-      "wave": 5,
+      "wave": 3,
       "objective": "Owners lend machines on trust. A record of every registration, placement, refusal and cancellation, linked so edits are detectable, lets anyone check what happened on their machine.",
       "work_instructions": [
         "Create `src/compute_commons/audit.py` with `AuditLog(path)`: `append(event: dict)` writes one JSON line with time, event type, actor, node and job IDs, and the SHA-256 of the previous line.",
@@ -1009,7 +1009,7 @@
       "id": "CC-Q36",
       "title": "Make the control plane remember its state and log every decision",
       "milestone": "Q1",
-      "wave": 5,
+      "wave": 4,
       "objective": "With the store and audit log built, the control plane must use them: survive restarts without losing nodes or jobs, and record every decision an owner may later question.",
       "work_instructions": [
         "Wire `StateStore` into `src/compute_commons/control_plane.py`: save after every state change, load on start, mark running jobs from before a restart as `UNKNOWN_AFTER_RESTART` instead of silently re-running them.",
@@ -1044,7 +1044,7 @@
       "id": "CC-Q37",
       "title": "Change what your machine accepts without editing JSON",
       "milestone": "Q1",
-      "wave": 5,
+      "wave": 2,
       "objective": "Owners should adjust sharing with a command, not by editing a file and hoping it is valid. `compute-commons policy` reads and changes the owner policy safely.",
       "work_instructions": [
         "Add `src/compute_commons/commands/policy.py` registering `policy show NODE.json` and `policy set NODE.json [--accept/--no-accept] [--allow-type T] [--deny-type T] [--max-jobs N] [--max-job-memory GIB] [--hours SPEC]`.",
@@ -1078,7 +1078,7 @@
       "id": "CC-Q38",
       "title": "Measure what each job really used",
       "milestone": "Q1",
-      "wave": 6,
+      "wave": 4,
       "objective": "Honest accounting starts with measurement. Each job records its wall time, CPU time and peak memory as measured values, kept separate from any estimate.",
       "work_instructions": [
         "Create `src/compute_commons/metering.py` with a `JobMeter` that records start/end monotonic time and reaps the job's own process with `os.wait4(pid, 0)`, taking CPU time and peak RSS from that process's rusage only (normalising macOS bytes vs Linux KiB). Never use the worker-wide `RUSAGE_CHILDREN` totals, which mix jobs.",
@@ -1112,7 +1112,7 @@
       "id": "CC-Q39",
       "title": "Estimate energy and cost, clearly labeled as estimates",
       "milestone": "Q1",
-      "wave": 6,
+      "wave": 3,
       "objective": "Labs want to know what pooled work costs in electricity. Those numbers depend on guesses (watts, price per kWh), so they must always be labeled as estimates and never mixed with measurements.",
       "work_instructions": [
         "Create `src/compute_commons/estimates.py` with `estimate_job(measured: dict, operator_estimates: dict) -> dict` computing kWh and cost from wall time and the operator's watts and price.",
@@ -1145,7 +1145,7 @@
       "id": "CC-Q40",
       "title": "Benchmark a live pool against a single machine",
       "milestone": "Q1",
-      "wave": 6,
+      "wave": 5,
       "objective": "The project promises to say plainly when pooling does not help. This quest runs the CC-Q03 benchmark against a real pool, labels the run as physical hardware, and reports slowdowns as clearly as speedups.",
       "work_instructions": [
         "Extend `src/compute_commons/benchmark.py` with a pool mode that submits the reference workloads through `client.py` and reads queue, start and end times from job reports.",
@@ -1186,7 +1186,7 @@
       "id": "CC-Q41",
       "title": "A standard format for publishing benchmark results",
       "milestone": "Q1",
-      "wave": 6,
+      "wave": 5,
       "objective": "Results from different labs only mean something if they are reported the same way. A template and a checker make every published benchmark state its hardware, its labels and its negative results.",
       "work_instructions": [
         "Add `docs/benchmarks/TEMPLATE.md` with required sections: hardware, runtimes, workloads, method, results table, verdict, what did not improve, raw data link.",
@@ -1219,7 +1219,7 @@
       "id": "CC-Q42",
       "title": "Run a two-machine pool end to end in CI on every change",
       "milestone": "Q1",
-      "wave": 6,
+      "wave": 5,
       "objective": "Unit tests can pass while the pool as a whole is broken. A CI job that starts a control plane and two agents, runs a job and cancels another, catches that before it reaches users.",
       "work_instructions": [
         "Add `tests/e2e/test_two_node_smoke.py` that starts the control plane and two `join` agents as subprocesses on localhost with temporary tokens, submits a stub inference job and a batch job, cancels one, and checks the audit log.",
@@ -1253,7 +1253,7 @@
       "id": "CC-Q43",
       "title": "Build installable release packages in CI",
       "milestone": "Q1",
-      "wave": 7,
+      "wave": 6,
       "objective": "Strangers will install Compute Commons with pipx or uv, not from a clone. CI must build the wheel and source package and prove they install and run on a clean machine.",
       "work_instructions": [
         "Add `.github/workflows/release.yml`, triggered manually and on tags `v*`: build wheel and sdist with `uv build`, install the wheel into a fresh venv, run `compute-commons --help` and `check-fit` on the reference fixtures, upload the files as workflow artifacts.",
@@ -1285,7 +1285,7 @@
       "id": "CC-Q44",
       "title": "A 30-minute quickstart for a two-machine pool",
       "milestone": "Q1",
-      "wave": 7,
+      "wave": 6,
       "objective": "The first release is judged by whether a stranger can follow the guide. This guide takes a lab from two machines to a finished and a cancelled job in under 30 minutes.",
       "work_instructions": [
         "Write `docs/guides/quickstart.md`: install, `probe`, `policy set`, `token new`, start the control plane, `join` on both machines, `pool status`, `job submit`, `job cancel`, reading the result.",
@@ -1321,7 +1321,7 @@
       "id": "CC-Q45",
       "title": "A troubleshooting guide for the first things that go wrong",
       "milestone": "Q1",
-      "wave": 7,
+      "wave": 6,
       "objective": "New users hit the same few problems: a refused job, a node that never shows up, a token that is rejected. One page that answers them saves every lab an afternoon.",
       "work_instructions": [
         "Write `docs/guides/troubleshooting.md` with entries for: job refused (link each refusal code), node not visible, token rejected, stale heartbeat, runtime not detected, job stuck in queue, cancel slow.",
@@ -1359,7 +1359,7 @@
       "id": "CC-Q46",
       "title": "Write down the pool's security model and check it",
       "milestone": "Q1",
-      "wave": 7,
+      "wave": 6,
       "objective": "Labs will ask 'what can go wrong if we run this?'. A short threat model says what the pool protects, what it does not, and which checks back each claim.",
       "work_instructions": [
         "Write `docs/security/threat-model.md`: assets (machines, data, tokens), trusted parties, threats (stolen token, rogue node, network eavesdropper, malicious job), mitigations in place, known gaps.",
@@ -1392,7 +1392,7 @@
       "id": "CC-Q47",
       "title": "A one-command local demo of a two-machine pool",
       "milestone": "Q1",
-      "wave": 7,
+      "wave": 6,
       "objective": "People decide whether to try a project in five minutes. A demo that runs a full pool on one laptop, with stub runtimes, shows the whole flow before anyone touches a second machine.",
       "work_instructions": [
         "Add `examples/two_node_demo.py`: start the control plane and two agents on localhost with temporary tokens in a temp dir, run one inference and one batch job against stub runtimes, cancel a third, print `pool status` and the audit summary, then clean up.",
@@ -1419,6 +1419,536 @@
       ],
       "labels": [
         "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "CC-Q48",
+      "title": "Read an AMD GPU's real memory on Linux",
+      "milestone": "Q1",
+      "wave": 1,
+      "objective": "Labs with AMD graphics cards should be able to share them too. This quest reads AMD GPU memory and driver details so the pool treats those boxes as honestly as NVIDIA ones.",
+      "work_instructions": [
+        "Create `src/compute_commons/probe_rocm.py` with `parse_rocm_smi(text: str) -> list[dict]` for `rocm-smi --showmeminfo vram --showproductname --json` output.",
+        "Return one entry per GPU with name, total and used VRAM in GiB, labeled `measured`; `collect_rocm()` runs the command with a 5-second timeout and returns `[]` when it is missing.",
+        "Record real outputs (one GPU, two GPUs) under `tests/data/probe_rocm/` and test them in `tests/test_probe_rocm.py`."
+      ],
+      "acceptance_criteria": [
+        "Recorded one- and two-GPU outputs parse to the expected names and GiB values.",
+        "A missing `rocm-smi` returns an empty list; malformed JSON raises `ValueError` naming the problem.",
+        "Tests pass on ubuntu-latest without an AMD GPU."
+      ],
+      "scope_paths": [
+        "src/compute_commons/probe_rocm.py",
+        "tests/test_probe_rocm.py",
+        "tests/data/probe_rocm/"
+      ],
+      "test_command": "uv run pytest tests/test_probe_rocm.py",
+      "expected_deliverable": "An AMD ROCm GPU probe with recorded-output tests.",
+      "difficulty": "small",
+      "size": "S",
+      "depends_on": [
+        "CC-Q01"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "CC-Q49",
+      "title": "Guide for contributing recorded hardware samples safely",
+      "milestone": "Q1",
+      "wave": 1,
+      "objective": "Anyone with an unusual Mac or GPU box can help the pool understand it by sharing recorded command output. A short guide and a checker make sure those samples never leak hostnames, serial numbers or addresses.",
+      "work_instructions": [
+        "Write `docs/guides/hardware-samples.md`: which commands to run per platform, where to save the output under `tests/data/`, and what to remove before committing.",
+        "Add `scripts/check_samples.py` that scans `tests/data/` and fails on serial-number patterns, MAC addresses, non-documentation IP addresses, e-mail addresses and `.local` hostnames.",
+        "Test the checker on clean and dirty sample files in `tests/test_check_samples.py`."
+      ],
+      "acceptance_criteria": [
+        "The checker passes on the repository's current `tests/data/` and fails on each kind of leak in the dirty samples.",
+        "The guide covers macOS, Linux with NVIDIA, Linux with AMD and CPU-only boxes.",
+        "The checker uses only the standard library."
+      ],
+      "scope_paths": [
+        "docs/guides/hardware-samples.md",
+        "scripts/check_samples.py",
+        "tests/test_check_samples.py"
+      ],
+      "test_command": "uv run pytest tests/test_check_samples.py",
+      "expected_deliverable": "A hardware-sample contribution guide and a leak checker with tests.",
+      "difficulty": "good-first-issue",
+      "size": "S",
+      "depends_on": [
+        "CC-Q01"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "CC-Q50",
+      "title": "Write a job description file by answering a few questions",
+      "milestone": "Q1",
+      "wave": 2,
+      "objective": "People who want to run a model on the pool should not have to learn the job file format first. `compute-commons workload new` asks for the model, runtime and memory and writes a valid file.",
+      "work_instructions": [
+        "Add `src/compute_commons/commands/workload.py` registering `workload new --out PATH` with flags for every field (`--type`, `--runtime`, `--model`, `--license`, `--memory-gib`, `--trust-zone`, `--data-handling`) and interactive prompts for missing ones when stdin is a terminal.",
+        "Validate with `WorkloadSpec.from_dict` before writing; never overwrite without `--force`.",
+        "Test flag-only and prompted runs (fake stdin) in `tests/test_workload_command.py`."
+      ],
+      "acceptance_criteria": [
+        "The written file loads with `WorkloadSpec.from_dict` and matches the given values.",
+        "Invalid values are rejected with the field name and nothing is written.",
+        "Running without a terminal and with missing flags exits 1 listing the missing fields."
+      ],
+      "scope_paths": [
+        "src/compute_commons/commands/workload.py",
+        "tests/test_workload_command.py"
+      ],
+      "test_command": "uv run pytest tests/test_workload_command.py",
+      "expected_deliverable": "The `workload new` command with tests.",
+      "difficulty": "good-first-issue",
+      "size": "S",
+      "depends_on": [
+        "CC-Q11"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "CC-Q51",
+      "title": "A catalog of open-model licenses owners can allow",
+      "milestone": "Q1",
+      "wave": 2,
+      "objective": "Owners choose which model licenses their machine accepts, so license names must be consistent. A small catalog gives every common open-model license one id, a plain summary and a link.",
+      "work_instructions": [
+        "Add `fixtures/licenses.json` with at least 12 common open-model licenses (for example apache-2.0, mit, llama3-community, gemma, qwen, mistral research) with `id`, `name`, `url` and a one-sentence plain summary.",
+        "Add `docs/reference/model-licenses.md` generated from the same data (a table).",
+        "Write `tests/test_license_catalog.py`: ids are unique lowercase slugs, URLs are https, every license id used in `fixtures/nodes/*.json` and `fixtures/workloads/*.json` is in the catalog, and the doc table matches the JSON."
+      ],
+      "acceptance_criteria": [
+        "Every license used by a reference fixture is in the catalog (tested).",
+        "The doc table and the JSON stay in sync (tested).",
+        "Summaries are factual and link to the license text; none gives legal advice."
+      ],
+      "scope_paths": [
+        "fixtures/licenses.json",
+        "docs/reference/model-licenses.md",
+        "tests/test_license_catalog.py"
+      ],
+      "test_command": "uv run pytest tests/test_license_catalog.py",
+      "expected_deliverable": "A model-license catalog, its reference page and sync tests.",
+      "difficulty": "good-first-issue",
+      "size": "S",
+      "depends_on": [
+        "CC-Q01"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "CC-Q52",
+      "title": "One config file for running the control plane",
+      "milestone": "Q1",
+      "wave": 3,
+      "objective": "An operator should start the pool's control plane from one readable file instead of a long command line. This quest defines that file and refuses unsafe settings before anything starts.",
+      "work_instructions": [
+        "Create `src/compute_commons/config.py` with `load_config(path) -> ControlPlaneConfig` reading TOML (`tomllib`): bind address, port, allowlist path, state directory, heartbeat timeout.",
+        "Refuse binding to a public address unless `allow_public_bind = true` is set explicitly, and refuse an allowlist file readable by others.",
+        "Ship `examples/control-plane.toml` with safe defaults (bind 127.0.0.1) and test in `tests/test_config.py`."
+      ],
+      "acceptance_criteria": [
+        "The example file loads; every field has a documented default.",
+        "Binding to 0.0.0.0 or a public IP without the explicit opt-in fails with a message explaining the risk.",
+        "Unknown keys are rejected with the key name."
+      ],
+      "scope_paths": [
+        "src/compute_commons/config.py",
+        "examples/control-plane.toml",
+        "tests/test_config.py"
+      ],
+      "test_command": "uv run pytest tests/test_config.py",
+      "expected_deliverable": "A validated control-plane config loader with a safe example file.",
+      "difficulty": "small",
+      "size": "S",
+      "depends_on": [
+        "CC-Q01"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "CC-Q53",
+      "title": "Logs that never leak tokens",
+      "milestone": "Q1",
+      "wave": 3,
+      "objective": "Operators will paste logs into issues and chats. Every log line the pool writes must be useful and must never contain a token or secret, even by accident.",
+      "work_instructions": [
+        "Create `src/compute_commons/logging_setup.py` with `configure(level, json=False)` and a logging filter that masks bearer tokens, `token=` values and any string registered with `register_secret(value)`.",
+        "Offer plain text and JSON-lines formats with timestamp, level, component and message.",
+        "Test masking of each pattern and both formats in `tests/test_logging_setup.py`."
+      ],
+      "acceptance_criteria": [
+        "Registered secrets and bearer tokens never appear in formatted output (tested for messages, args and exceptions).",
+        "JSON-lines output is valid JSON per line.",
+        "The module uses only the standard library."
+      ],
+      "scope_paths": [
+        "src/compute_commons/logging_setup.py",
+        "tests/test_logging_setup.py"
+      ],
+      "test_command": "uv run pytest tests/test_logging_setup.py",
+      "expected_deliverable": "Secret-masking logging setup with tests.",
+      "difficulty": "small",
+      "size": "S",
+      "depends_on": [
+        "CC-Q01"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "CC-Q54",
+      "title": "Stand-in AI servers for tests and demos",
+      "milestone": "Q1",
+      "wave": 3,
+      "objective": "Contributors without a GPU must still be able to test the pool end to end. Small stand-in servers that behave like Ollama and OpenAI-compatible runtimes make every adapter and demo testable on a laptop or in CI.",
+      "work_instructions": [
+        "Create `src/compute_commons/testing/stub_runtimes.py` with `StubOpenAIServer` and `StubOllamaServer` (stdlib `http.server` in a thread) that serve health, model listing and streamed completions with configurable delay and model name.",
+        "Support cancellation (closing the stream stops generation) and count requests for assertions.",
+        "Every response carries a `synthetic: true` marker so results can never be mistaken for real runs.",
+        "Test both stubs in `tests/test_stub_runtimes.py`."
+      ],
+      "acceptance_criteria": [
+        "Both stubs start on a free port, answer health and model listing, and stream a completion.",
+        "Closing a stream stops it within one second (tested).",
+        "Every response is marked synthetic."
+      ],
+      "scope_paths": [
+        "src/compute_commons/testing/",
+        "tests/test_stub_runtimes.py"
+      ],
+      "test_command": "uv run pytest tests/test_stub_runtimes.py",
+      "expected_deliverable": "Reusable stub runtime servers with tests.",
+      "difficulty": "small",
+      "size": "S",
+      "depends_on": [
+        "CC-Q01"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "CC-Q55",
+      "title": "Serve models through vLLM on Linux GPU boxes",
+      "milestone": "Q1",
+      "wave": 4,
+      "objective": "Labs with stronger NVIDIA cards often run vLLM for its throughput. Supporting it lets those boxes serve the pool's heaviest inference jobs.",
+      "work_instructions": [
+        "Create `src/compute_commons/adapters/vllm.py` implementing the CC-Q05 `RuntimeAdapter` protocol for vLLM's OpenAI-compatible server.",
+        "Check `/health` and `/v1/models` before running; refuse when the served model differs from the workload's `model_id`.",
+        "Support cancellation and record server-reported token usage as measured.",
+        "Test against a stub server in `tests/test_adapter_vllm.py`."
+      ],
+      "acceptance_criteria": [
+        "A server serving another model is refused with both names in the reason.",
+        "Cancellation stops the request within 5 seconds against the stub.",
+        "Tests pass on ubuntu-latest without vLLM installed."
+      ],
+      "scope_paths": [
+        "src/compute_commons/adapters/vllm.py",
+        "tests/test_adapter_vllm.py"
+      ],
+      "test_command": "uv run pytest tests/test_adapter_vllm.py",
+      "expected_deliverable": "A vLLM adapter with stub-server tests.",
+      "difficulty": "small",
+      "size": "S",
+      "depends_on": [
+        "CC-Q05"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "CC-Q56",
+      "title": "Example: embed a folder of documents on the pool",
+      "milestone": "Q1",
+      "wave": 4,
+      "objective": "A concrete example shows newcomers what the pool is for. This one turns a folder of text files into embeddings as a bounded batch job, with a workload file anyone can copy.",
+      "work_instructions": [
+        "Add `examples/embeddings_batch/` with a small Python batch script (stdlib plus an optional local embedding runtime), a workload file using a license from the catalog, and a README with the exact commands.",
+        "The script reads a folder, writes one JSON line per file with its embedding, and exits non-zero on any unreadable file.",
+        "Add `tests/test_example_embeddings.py` that validates the workload file and runs the script in dry-run mode on three tiny files."
+      ],
+      "acceptance_criteria": [
+        "The workload file validates and uses a catalog license id.",
+        "Dry-run mode on the test files produces three JSON lines without network access.",
+        "The README commands match the real CLI flags."
+      ],
+      "scope_paths": [
+        "examples/embeddings_batch/",
+        "tests/test_example_embeddings.py"
+      ],
+      "test_command": "uv run pytest tests/test_example_embeddings.py",
+      "expected_deliverable": "A copyable embeddings batch example with tests.",
+      "difficulty": "good-first-issue",
+      "size": "S",
+      "depends_on": [
+        "CC-Q51"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "CC-Q57",
+      "title": "Show each owner what the pool did with their machine",
+      "milestone": "Q1",
+      "wave": 5,
+      "objective": "Owners keep sharing when they can see what their machine was used for. `compute-commons usage` summarises jobs, hours and measured resources per machine and per owner from the audit log and job reports.",
+      "work_instructions": [
+        "Add `src/compute_commons/usage_report.py` that reads the audit log and metering records and aggregates jobs, wall hours, CPU hours and peak memory per node and owner for a date range.",
+        "Add `src/compute_commons/commands/usage.py` registering `usage --audit PATH [--since DATE] [--until DATE] [--format text|json]`.",
+        "Refuse to report when the audit chain does not verify, naming the broken line.",
+        "Test aggregation and the broken-chain case in `tests/test_usage_report.py`."
+      ],
+      "acceptance_criteria": [
+        "Totals match the fixture events exactly.",
+        "A tampered audit log makes the command exit 1 with the line number.",
+        "Measured values and estimates are never mixed in one column."
+      ],
+      "scope_paths": [
+        "src/compute_commons/usage_report.py",
+        "src/compute_commons/commands/usage.py",
+        "tests/test_usage_report.py"
+      ],
+      "test_command": "uv run pytest tests/test_usage_report.py",
+      "expected_deliverable": "A per-owner usage report command with tests.",
+      "difficulty": "small",
+      "size": "S",
+      "depends_on": [
+        "CC-Q35",
+        "CC-Q38"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "CC-Q58",
+      "title": "Read and verify the audit log from the command line",
+      "milestone": "Q1",
+      "wave": 5,
+      "objective": "An owner who wants to check what happened should not need a script. `compute-commons audit` shows recent events in plain words and verifies the log has not been edited.",
+      "work_instructions": [
+        "Add `src/compute_commons/commands/audit.py` registering `audit show PATH [--node ID] [--job ID] [--last N]` and `audit verify PATH`.",
+        "`show` prints one sentence per event; `verify` prints `ok` or the broken line numbers and exits 1.",
+        "Test both on fixture logs in `tests/test_audit_command.py`."
+      ],
+      "acceptance_criteria": [
+        "Filters by node and job return only matching events.",
+        "`verify` exits 0 on an intact log and 1 with line numbers on a tampered one.",
+        "No event field named like a secret is ever printed."
+      ],
+      "scope_paths": [
+        "src/compute_commons/commands/audit.py",
+        "tests/test_audit_command.py"
+      ],
+      "test_command": "uv run pytest tests/test_audit_command.py",
+      "expected_deliverable": "The `audit show` / `audit verify` commands with tests.",
+      "difficulty": "good-first-issue",
+      "size": "S",
+      "depends_on": [
+        "CC-Q35"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "CC-Q59",
+      "title": "Publish the first benchmark from a real two-machine pool",
+      "milestone": "Q1",
+      "wave": 5,
+      "objective": "The project's promise is honesty about speed. This quest runs the benchmark on a real Mac and Linux GPU box and publishes the result, including anything that got slower.",
+      "work_instructions": [
+        "Run `bench --pool` on at least one Apple Silicon Mac and one Linux GPU box with the reference inference and batch workloads, three trials each, plus the single-machine baseline.",
+        "Write `docs/benchmarks/2027-02-first-pool.md` from the template and commit the raw JSON next to it under `docs/benchmarks/data/`.",
+        "Run `scripts/check_benchmark_report.py` on the report."
+      ],
+      "acceptance_criteria": [
+        "The report passes the checker and is labeled `physical_hardware` under the CC-Q40 rule.",
+        "Raw JSON for every trial is committed; no hostnames, IPs or tokens appear (checked with `scripts/check_samples.py` if present, otherwise by review).",
+        "The 'what did not improve' section is filled with measured results."
+      ],
+      "scope_paths": [
+        "docs/benchmarks/2027-02-first-pool.md",
+        "docs/benchmarks/data/"
+      ],
+      "test_command": "python3 scripts/check_benchmark_report.py docs/benchmarks/2027-02-first-pool.md",
+      "expected_deliverable": "The first published real-hardware benchmark report with raw data.",
+      "difficulty": "medium",
+      "size": "M",
+      "depends_on": [
+        "CC-Q40",
+        "CC-Q41"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "CC-Q60",
+      "title": "A changelog and release checklist for 0.2",
+      "milestone": "Q1",
+      "wave": 6,
+      "objective": "People deciding whether to upgrade need to know what changed. A changelog and a written release checklist make every release predictable for users and maintainers.",
+      "work_instructions": [
+        "Add `CHANGELOG.md` (Keep a Changelog format) with an `Unreleased` section listing user-visible changes merged this quarter, linked to their PRs.",
+        "Add `docs/releasing.md`: version bump, changelog, release workflow run, smoke test of the built wheel, tag, announcement; publishing to PyPI stays a manual maintainer step.",
+        "Add `tests/test_changelog.py` checking the changelog has an `Unreleased` section and every entry links a PR."
+      ],
+      "acceptance_criteria": [
+        "Every entry links a merged PR (tested by pattern).",
+        "The checklist names who does each step and what evidence is recorded.",
+        "No step publishes anything automatically."
+      ],
+      "scope_paths": [
+        "CHANGELOG.md",
+        "docs/releasing.md",
+        "tests/test_changelog.py"
+      ],
+      "test_command": "uv run pytest tests/test_changelog.py",
+      "expected_deliverable": "A changelog and a release checklist with a format test.",
+      "difficulty": "good-first-issue",
+      "size": "S",
+      "depends_on": [
+        "CC-Q01"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "CC-Q61",
+      "title": "A documentation home page that answers 'where do I start?'",
+      "milestone": "Q1",
+      "wave": 6,
+      "objective": "Newcomers land in the docs folder and see a list of files. A short home page routes them: try the demo, set up two machines, fix a problem, or contribute.",
+      "work_instructions": [
+        "Write `docs/README.md` with four short paths (try it, run a pool, troubleshoot, contribute) linking the existing guides and references.",
+        "Write `tests/test_docs_links.py` that checks every relative link in `docs/**/*.md` and `README.md` points to an existing file."
+      ],
+      "acceptance_criteria": [
+        "The page has the four paths, each with one sentence and links.",
+        "The link test fails on any broken relative link in the docs.",
+        "No page links to a file that does not exist at the time of merge."
+      ],
+      "scope_paths": [
+        "docs/README.md",
+        "tests/test_docs_links.py"
+      ],
+      "test_command": "uv run pytest tests/test_docs_links.py",
+      "expected_deliverable": "A docs home page and a link checker test.",
+      "difficulty": "good-first-issue",
+      "size": "S",
+      "depends_on": [
+        "CC-Q01"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "CC-Q62",
+      "title": "Every command explains itself with an example",
+      "milestone": "Q1",
+      "wave": 6,
+      "objective": "People learn a tool from `--help`. Every command should show one realistic example, so nobody has to search the docs to run it.",
+      "work_instructions": [
+        "Add an `epilog` with at least one realistic example to every command module under `src/compute_commons/commands/`.",
+        "Add `tests/test_cli_help.py` that builds the parser, walks every subcommand and fails if its help has no `Example:` line or the example's flags do not exist."
+      ],
+      "acceptance_criteria": [
+        "Every registered command's `--help` contains an `Example:` line (tested).",
+        "Every flag used in an example exists on that command (tested).",
+        "No behaviour of any command changes."
+      ],
+      "scope_paths": [
+        "src/compute_commons/commands/",
+        "tests/test_cli_help.py"
+      ],
+      "test_command": "uv run pytest tests/test_cli_help.py",
+      "expected_deliverable": "Examples in every command's help with a test that keeps them valid.",
+      "difficulty": "good-first-issue",
+      "size": "S",
+      "depends_on": [
+        "CC-Q11"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "CC-Q63",
+      "title": "Watch the pool live from a terminal",
+      "milestone": "Q1",
+      "wave": 5,
+      "objective": "During a busy afternoon an operator wants to see machines come and go without re-running a command. `compute-commons pool watch` redraws the pool's state every few seconds in any terminal.",
+      "work_instructions": [
+        "Extend `src/compute_commons/commands/pool.py` with `pool watch --server URL [--interval SECONDS]` that clears and redraws the `pool status` table, highlighting nodes whose state changed since the last refresh.",
+        "Exit cleanly on Ctrl-C; on a lost connection keep the last table and show how long ago it was refreshed.",
+        "Test the change-highlighting and the lost-connection message with a fake client in `tests/test_pool_watch.py`."
+      ],
+      "acceptance_criteria": [
+        "Changed nodes are marked on the next refresh (tested with a fake client).",
+        "A lost connection shows the age of the last good data instead of crashing.",
+        "`pool status` behaviour is unchanged."
+      ],
+      "scope_paths": [
+        "src/compute_commons/commands/pool.py",
+        "tests/test_pool_watch.py"
+      ],
+      "test_command": "uv run pytest tests/test_pool_watch.py",
+      "expected_deliverable": "The `pool watch` command with tests.",
+      "difficulty": "good-first-issue",
+      "size": "S",
+      "depends_on": [
+        "CC-Q23"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
       ],
       "status": "open"
     },
@@ -1557,48 +2087,42 @@
   "quarter": {
     "name": "Q1: a two-machine pool you can install",
     "start": "2026-12-08",
-    "end": "2027-03-07",
+    "end": "2027-03-01",
     "waves": [
       {
         "wave": 1,
-        "name": "An honest contract",
-        "dates": "Dec 8-20, 2026",
-        "outcome": "Every machine and every job can be described in a checked file, and every refusal says why in words a person can act on."
+        "name": "Machines describe themselves",
+        "dates": "Dec 8-21, 2026",
+        "outcome": "A Mac or Linux box reports its real memory, chip and AI runtimes, and every refusal reason is explained in plain words."
       },
       {
         "wave": 2,
-        "name": "Machines describe themselves",
-        "dates": "Dec 21, 2026 - Jan 3, 2027",
-        "outcome": "One command writes an accurate description of the machine it runs on, and owners decide when and what their machine accepts."
+        "name": "Owners set the rules",
+        "dates": "Dec 22, 2026 - Jan 4, 2027",
+        "outcome": "One command writes a machine's description, and its owner decides when, what and how much it shares, without editing JSON."
       },
       {
         "wave": 3,
         "name": "Two machines become one pool",
-        "dates": "Jan 4-17, 2027",
-        "outcome": "Two owned machines on a LAN or Tailscale join one pool with tokens the operator issued, and anyone in the lab can see which machines are live."
+        "dates": "Jan 5-18, 2027",
+        "outcome": "Two owned machines join one pool with operator-issued tokens, anyone can see what the pool has, and every decision is logged."
       },
       {
         "wave": 4,
         "name": "Run and cancel real AI jobs",
-        "dates": "Jan 18-31, 2027",
-        "outcome": "A user submits, watches and cancels an inference job and a batch job from the command line, served by Ollama, llama.cpp or MLX on the pool."
+        "dates": "Jan 19 - Feb 1, 2027",
+        "outcome": "A user submits, watches and cancels inference and batch jobs from the command line, served by Ollama, llama.cpp, MLX or vLLM."
       },
       {
         "wave": 5,
-        "name": "Owners stay in charge",
-        "dates": "Feb 1-14, 2027",
-        "outcome": "A machine's owner can take it back at any moment, set quiet hours, and read a tamper-evident record of everything the pool did on it."
+        "name": "Owners in charge, honest numbers",
+        "dates": "Feb 2-15, 2027",
+        "outcome": "Machines step back on their own when their owner needs them, and the pool's speed and usage are measured on real hardware and checked in CI."
       },
       {
         "wave": 6,
-        "name": "Measured honestly",
-        "dates": "Feb 15-28, 2027",
-        "outcome": "Speed, energy and cost numbers come from real runs, are labeled measured or estimated, and a two-machine smoke test runs in CI on every change."
-      },
-      {
-        "wave": 7,
         "name": "A release strangers can install",
-        "dates": "Mar 1-7, 2027",
+        "dates": "Feb 16 - Mar 1, 2027",
         "outcome": "Someone outside the project installs the 0.2 release and runs a two-machine pool from the guide in under 30 minutes."
       }
     ]

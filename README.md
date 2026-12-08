@@ -34,11 +34,11 @@ These are illustrations of the planned product, not screenshots.
 
 ## What does not exist yet
 
-There is no networked pool yet. Machines cannot join over the network, jobs cannot run remotely, and nothing measures speed on real hardware. Building that is the plan for the next three months. By early March 2027 we aim to ship a 0.2 release with which two machines on a LAN or Tailscale run and cancel real inference and batch jobs, owners can reclaim their machine at any moment, and a benchmark tells you honestly whether the pool helped.
+There is no networked pool yet. Machines cannot join over the network, jobs cannot run remotely, and nothing measures speed on real hardware. Building that is the plan for the next three months. By March 1, 2027 we aim to ship a 0.2 release with which two machines on a LAN or Tailscale run and cancel real inference and batch jobs, owners can reclaim their machine at any moment, and a benchmark tells you honestly whether the pool helped.
 
 ## Roadmap at a glance
 
-- **Next 3 months (Dec 2026 to early Mar 2027):** a two-machine pool you can install, with honest refusals, owner control and measured speed. The work is split into seven waves of quests.
+- **Next 3 months (Dec 2026 to early Mar 2027):** a two-machine pool you can install, with honest refusals, owner control and measured speed. The work is split into six two-week waves of quests.
 - **12 months:** pools of 10 to 50 machines that survive crashes, keep sensitive data on approved machines, fine-tune models across mixed hardware and share spare capacity with a partner lab.
 - **3 years:** the usual way labs run their everyday AI work on hardware they own.
 - **5 years:** a shared commons of research computing that institutions run together.

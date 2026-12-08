@@ -6,15 +6,15 @@
 
 ## Next 3 months (Dec 8, 2026 - Mar 7, 2027)
 
-The quarter is planned as seven waves of one to two weeks. Every quest below is published on [Tanduna](https://tanduna.com/projects/compute-commons) with work instructions, acceptance criteria, allowed paths and test commands; [`tanduna/quests.json`](tanduna/quests.json) holds the same data.
+The quarter is planned as six two-week waves. Every quest below is published on [Tanduna](https://tanduna.com/projects/compute-commons) with work instructions, acceptance criteria, allowed paths and test commands; [`tanduna/quests.json`](tanduna/quests.json) holds the same data.
 
-### Month 1 (Dec 8, 2026 - Jan 3, 2027): machines that describe themselves honestly
+### Month 1 (Dec 8, 2026 - Jan 4, 2027): machines describe themselves, owners set the rules
 
-We make the contract solid before any network code. Machines describe their real memory, chip and AI runtimes with one command instead of hand-typed files. Every refusal comes with a plain explanation. Owners can say which hours their machine is shared. A benchmark harness is ready to compare a pool with a single machine, so no speed claim is made without a measurement.
+We make the contract solid before any network code. A Mac or Linux box (NVIDIA or AMD) reports its real memory, chip and AI runtimes with one command instead of a hand-typed file, and every refusal is explained in plain words. Owners decide with simple commands when their machine is shared, what it accepts and which model licenses they allow. Operators can issue node tokens that are stored safely.
 
-#### Wave 1: An honest contract (Dec 8-20, 2026)
+#### Wave 1 · Dec 8–21: machines describe themselves honestly
 
-*Done when:* Every machine and every job can be described in a checked file, and every refusal says why in words a person can act on.
+*Done when:* A Mac or Linux box reports its real memory, chip and AI runtimes, and every refusal reason is explained in plain words.
 
 - `CC-Q02` Add community hardware capability fixtures for Apple Silicon and Linux GPUs
 - `CC-Q03` Implement reproducible single-machine vs. pool baseline benchmark harness
@@ -24,69 +24,77 @@ We make the contract solid before any network code. Machines describe their real
 - `CC-Q14` Detect which AI runtimes a machine has installed
 - `CC-Q15` Publish JSON Schema files for machine and job descriptions
 - `CC-Q16` Explain every refusal reason in plain words
+- `CC-Q48` Read an AMD GPU's real memory on Linux
+- `CC-Q49` Guide for contributing recorded hardware samples safely
 
-#### Wave 2: Machines describe themselves (Dec 21, 2026 - Jan 3, 2027)
+#### Wave 2 · Dec 22–Jan 4: owners set the rules for their machine
 
-*Done when:* One command writes an accurate description of the machine it runs on, and owners decide when and what their machine accepts.
+*Done when:* One command writes a machine's description, and its owner decides when, what and how much it shares, without editing JSON.
 
+- `CC-Q04` Build token-authenticated node registry and bounded admission control plane
 - `CC-Q17` One command that writes this machine's description file
 - `CC-Q18` Check a machine or job file and point at the exact mistake
 - `CC-Q19` Let owners set the hours their machine is shared
 - `CC-Q20` Explain a placement decision in sentences, not codes
-
-### Month 2 (Jan 4 - Jan 31, 2027): two machines, one pool, real jobs
-
-Two owned machines join one pool over a LAN or Tailscale with tokens the operator issued, and anyone in the lab can see what the pool has. Users submit, watch and cancel inference jobs (through Ollama, llama.cpp or MLX) and batch jobs from the command line. Batch jobs stay inside hard memory, time and output limits. Results come back with a manifest, and the 'do not keep' promise is checked.
-
-#### Wave 3: Two machines become one pool (Jan 4-17, 2027)
-
-*Done when:* Two owned machines on a LAN or Tailscale join one pool with tokens the operator issued, and anyone in the lab can see which machines are live.
-
-- `CC-Q04` Build token-authenticated node registry and bounded admission control plane
 - `CC-Q21` Issue and store node tokens safely
-- `CC-Q22` Join a machine to the pool with one command
-- `CC-Q23` See which machines are in the pool and why some are excluded
 - `CC-Q24` Keep the pool's registry safe across control-plane restarts
 - `CC-Q25` Write the guide for connecting lab machines over LAN or Tailscale
+- `CC-Q37` Change what your machine accepts without editing JSON
+- `CC-Q50` Write a job description file by answering a few questions
+- `CC-Q51` A catalog of open-model licenses owners can allow
 
-#### Wave 4: Run and cancel real AI jobs (Jan 18-31, 2027)
+### Month 2 (Jan 5 - Feb 1, 2027): two machines, one pool, real jobs
 
-*Done when:* A user submits, watches and cancels an inference job and a batch job from the command line, served by Ollama, llama.cpp or MLX on the pool.
+Two owned machines join one pool over an office network or Tailscale, anyone in the lab can see what the pool has, and every decision lands in a tamper-evident log. Users then submit, watch and cancel inference jobs (Ollama, llama.cpp, MLX or vLLM) and batch jobs from the command line. Batch jobs stay inside hard memory, time and output limits, results come back with a manifest, and owners can take their machine back at once.
+
+#### Wave 3 · Jan 5–18: two machines become one pool
+
+*Done when:* Two owned machines join one pool with operator-issued tokens, anyone can see what the pool has, and every decision is logged.
 
 - `CC-Q05` Implement OpenAI-compatible inference and bounded subprocess batch adapters
+- `CC-Q22` Join a machine to the pool with one command
+- `CC-Q23` See which machines are in the pool and why some are excluded
+- `CC-Q30` Keep batch jobs inside their memory, time and output limits
+- `CC-Q31` Store job results with a manifest, and delete them when asked
+- `CC-Q33` Notice when the owner is using their machine
+- `CC-Q35` Keep a tamper-evident record of what the pool did
+- `CC-Q39` Estimate energy and cost, clearly labeled as estimates
+- `CC-Q52` One config file for running the control plane
+- `CC-Q53` Logs that never leak tokens
+- `CC-Q54` Stand-in AI servers for tests and demos
+
+#### Wave 4 · Jan 19–Feb 1: run and cancel real AI jobs
+
+*Done when:* A user submits, watches and cancels inference and batch jobs from the command line, served by Ollama, llama.cpp, MLX or vLLM.
+
 - `CC-Q26` Submit, watch and cancel jobs from the command line
 - `CC-Q27` Serve models through Ollama on a pool machine
 - `CC-Q28` Serve models through llama.cpp's server on a pool machine
 - `CC-Q29` Serve models through MLX on Apple Silicon machines
-- `CC-Q30` Keep batch jobs inside their memory, time and output limits
-- `CC-Q31` Store job results with a manifest, and delete them when asked
-
-### Month 3 (Feb 1 - Mar 7, 2027): owners in charge, honest numbers, first release
-
-Owners reclaim their machine with one command, or automatically when they sit down at it or their sharing hours end. A tamper-evident log records what the pool did. Each job's real resource use is measured and kept apart from energy and cost estimates. A two-machine end-to-end test runs in CI on every change. The month ends with a 0.2 release, a 30-minute quickstart, a troubleshooting guide, a threat model and a one-command local demo.
-
-#### Wave 5: Owners stay in charge (Feb 1-14, 2027)
-
-*Done when:* A machine's owner can take it back at any moment, set quiet hours, and read a tamper-evident record of everything the pool did on it.
-
 - `CC-Q32` Take your machine back from the pool at any moment
-- `CC-Q33` Notice when the owner is using their machine
-- `CC-Q34` Pause sharing automatically during owner hours and activity
-- `CC-Q35` Keep a tamper-evident record of what the pool did
 - `CC-Q36` Make the control plane remember its state and log every decision
-- `CC-Q37` Change what your machine accepts without editing JSON
-
-#### Wave 6: Measured honestly (Feb 15-28, 2027)
-
-*Done when:* Speed, energy and cost numbers come from real runs, are labeled measured or estimated, and a two-machine smoke test runs in CI on every change.
-
 - `CC-Q38` Measure what each job really used
-- `CC-Q39` Estimate energy and cost, clearly labeled as estimates
+- `CC-Q55` Serve models through vLLM on Linux GPU boxes
+- `CC-Q56` Example: embed a folder of documents on the pool
+
+### Month 3 (Feb 2 - Mar 1, 2027): owners in charge, honest numbers, first release
+
+Machines step back on their own when their owner sits down or their sharing hours end, and owners can read what the pool did with their machine. The first benchmark from a real Mac and Linux GPU box is published, slowdowns included, and a two-machine end-to-end test runs in CI on every change. The quarter ends with the 0.2 release: packages, a 30-minute quickstart, troubleshooting, a threat model, a local demo and a changelog.
+
+#### Wave 5 · Feb 2–15: owners stay in charge and numbers stay honest
+
+*Done when:* Machines step back on their own when their owner needs them, and the pool's speed and usage are measured on real hardware and checked in CI.
+
+- `CC-Q34` Pause sharing automatically during owner hours and activity
 - `CC-Q40` Benchmark a live pool against a single machine
 - `CC-Q41` A standard format for publishing benchmark results
 - `CC-Q42` Run a two-machine pool end to end in CI on every change
+- `CC-Q57` Show each owner what the pool did with their machine
+- `CC-Q58` Read and verify the audit log from the command line
+- `CC-Q59` Publish the first benchmark from a real two-machine pool
+- `CC-Q63` Watch the pool live from a terminal
 
-#### Wave 7: A release strangers can install (Mar 1-7, 2027)
+#### Wave 6 · Feb 16–Mar 1: a release strangers can install
 
 *Done when:* Someone outside the project installs the 0.2 release and runs a two-machine pool from the guide in under 30 minutes.
 
@@ -95,6 +103,9 @@ Owners reclaim their machine with one command, or automatically when they sit do
 - `CC-Q45` A troubleshooting guide for the first things that go wrong
 - `CC-Q46` Write down the pool's security model and check it
 - `CC-Q47` A one-command local demo of a two-machine pool
+- `CC-Q60` A changelog and release checklist for 0.2
+- `CC-Q61` A documentation home page that answers 'where do I start?'
+- `CC-Q62` Every command explains itself with an example
 
 ## 12 months (Dec 2026 - Nov 2027)
 
