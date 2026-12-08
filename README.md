@@ -6,7 +6,7 @@ Compute Commons is building an open-source cooperative AI compute control plane 
 
 ![Compute Commons: aspirational concept, not an implemented product](assets/vision-concept.png)
 
-> **Status (2026-12-08):** W1-T1 shipped ([#13](https://github.com/thepianistdirector/compute-commons/pull/13)): the executable capability contract, admission evaluator and `compute-commons check-fit` CLI run today against reference Mac Studio and Linux RTX 4090 fixtures. There is no networked pool yet; nine open quests (`CC-Q02`–`CC-Q10`, issues `#4`–`#12`) build toward the Q1 release. See [`PROGRESS.md`](PROGRESS.md) for verified state.
+> **Status (2026-12-08):** W1-T1 shipped ([#13](https://github.com/thepianistdirector/compute-commons/pull/13)): the executable capability contract, admission evaluator and `compute-commons check-fit` CLI run today against reference Mac Studio and Linux RTX 4090 fixtures. There is no networked pool yet; nine open quests (`CC-Q02`–`CC-Q10`, issues `#4`–`#12`) span Q1–Q3, starting with the Q1 release (`CC-Q02`–`CC-Q05`). See [`PROGRESS.md`](PROGRESS.md) for verified state.
 
 ## Why Compute Commons Exists
 

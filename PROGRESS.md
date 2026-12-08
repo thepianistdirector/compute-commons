@@ -8,7 +8,7 @@
 - **Maintainer work paused by owner scope rule (2026-12-08):** roadmap plus one foundation task, then stop. Unreviewed starting points stay on branches `task/T3-w1-baseline-benchmark` (closed PR #14, quest `CC-Q03`) and `task/T4-w2-control-plane` (quest `CC-Q04`).
 - **License verification:** `gh api repos/thepianistdirector/compute-commons/license --jq .license.spdx_id` returns `AGPL-3.0`.
 - **Tracking issue:** [#1](https://github.com/thepianistdirector/compute-commons/issues/1)
-- **Contributor quests:** 10 quests in [`tanduna/quests.json`](tanduna/quests.json) (`CC-Q01` done, `CC-Q02`–`CC-Q10` open), mirrored to GitHub Issues [`#3`–`#12`](https://github.com/thepianistdirector/compute-commons/issues?q=is%3Aissue+label%3Aquest) and to task drafts on the [Tanduna project page](https://tanduna.com/projects/compute-commons).
+- **Contributor quests:** 10 quests in [`tanduna/quests.json`](tanduna/quests.json) (`CC-Q01` done, `CC-Q02`–`CC-Q10` open), all ten mirrored to GitHub Issues [`#3`–`#12`](https://github.com/thepianistdirector/compute-commons/issues?q=is%3Aissue+label%3Aquest); the nine open ones also exist as unpublished task drafts on the [Tanduna project page](https://tanduna.com/projects/compute-commons).
 
 ## Milestone Checklist
 
