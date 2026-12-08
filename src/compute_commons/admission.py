@@ -68,16 +68,19 @@ def evaluate_admission(node: NodeCapabilities, workload: WorkloadSpec) -> Admiss
             )
         )
 
-    if workload.model_license is not None:
-        if workload.model_license not in policy.allowed_model_licenses:
+    if workload.model_id is not None or workload.model_license is not None:
+        if (
+            workload.model_license is None
+            or workload.model_license not in policy.allowed_model_licenses
+        ):
             reasons.append(
                 RejectionDetail(
                     code=RejectionCode.MODEL_LICENSE_DISALLOWED,
                     message=(
-                        f"Model license '{workload.model_license}' is not allowed by owner "
-                        f"policy on '{node.node_id}'."
+                        f"Model license '{workload.model_license or 'unspecified'}' is not "
+                        f"allowed by owner policy on '{node.node_id}'."
                     ),
-                    required=workload.model_license,
+                    required=workload.model_license or "explicit allowed license",
                     actual=",".join(policy.allowed_model_licenses) or "none",
                 )
             )
@@ -185,7 +188,11 @@ def evaluate_pool(
     Tie-breaking favors least loaded nodes first, then tightest sufficient memory
     headroom (preserving large-memory machines for larger models), then node_id.
     """
-    node_map = {n.node_id: n for n in nodes}
+    node_map: dict[str, NodeCapabilities] = {}
+    for n in nodes:
+        if n.node_id in node_map:
+            raise ValueError(f"Duplicate node_id in pool: {n.node_id!r}")
+        node_map[n.node_id] = n
     decisions = tuple(evaluate_admission(node, workload) for node in nodes)
     admitted = [d for d in decisions if d.admitted]
     if not admitted:

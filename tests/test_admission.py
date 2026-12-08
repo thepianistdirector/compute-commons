@@ -231,3 +231,23 @@ def test_reference_fixtures_and_cli_check_fit(capsys: pytest.CaptureFixture[str]
     out_bad = json.loads(capsys.readouterr().out)
     assert out_bad["selected_node_id"] is None
     assert all(d["admitted"] is False and len(d["reasons"]) >= 1 for d in out_bad["decisions"])
+
+
+def test_omitted_model_license_cannot_bypass_allowlist_and_duplicate_node_rejected() -> None:
+    node = make_mac_node()
+    unlicensed = WorkloadSpec(
+        job_id="job-missing-license",
+        workload_type="inference",
+        runtime="ollama",
+        min_memory_gib=4.0,
+        model_id="mystery-model",
+        model_license=None,
+        required_trust_zone="lab-lan",
+        data_handling="no_persist",
+    )
+    decision = evaluate_admission(node, unlicensed)
+    assert decision.admitted is False
+    assert [r.code for r in decision.reasons] == [RejectionCode.MODEL_LICENSE_DISALLOWED]
+
+    with pytest.raises(ValueError, match="Duplicate node_id"):
+        evaluate_pool([node, node], unlicensed)
