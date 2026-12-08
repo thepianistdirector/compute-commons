@@ -1,12 +1,12 @@
 # Compute Commons
 
-**Turn your lab's scattered Macs and Linux GPU boxes into a sovereign, self-healing AI cloud in under 10 minutes.**
+**12-month target: turn your lab's scattered Macs and Linux GPU boxes into a sovereign, self-healing AI cloud in under 10 minutes.**
 
-Compute Commons is an open-source cooperative AI compute control plane (LAN / Tailscale) built for research groups, university labs, and small teams who already own heterogeneous hardware and refuse hyperscaler lock-in. Register owner-approved devices, declare exact memory, runtime, and data-privacy boundaries, reject impossible jobs before spending a cycle, run and cancel inference, bounded batch pipelines, and fault-tolerant distributed fine-tuning across mixed machines, and measure every job honestly against a single-machine baseline.
+Compute Commons is building an open-source cooperative AI compute control plane (LAN / Tailscale) for research groups, university labs, and small teams who already own heterogeneous hardware and refuse hyperscaler lock-in. The goal is to register owner-approved devices, declare exact memory, runtime, and data-privacy boundaries, reject impossible jobs before spending a cycle, run and cancel inference, bounded batch pipelines, and fault-tolerant distributed fine-tuning across mixed machines, and measure every job honestly against a single-machine baseline.
 
 ![Compute Commons: aspirational concept, not an implemented product](assets/vision-concept.png)
 
-> **Status (2026-12-08):** Contributor-ready launch foundation. The 12-month roadmap, governance checks, CI, and starter quests are live; Q1 (W1–W2) Python control-plane implementation is actively underway. See [`PROGRESS.md`](PROGRESS.md) for verified state.
+> **Status (2026-12-08):** Contributor-ready launch foundation. The 12-month roadmap, governance checks, CI, and 10 starter quests (`#3`–`#12`) are live; Q1 (W1–W2) Python control-plane implementation is starting next. There is no runnable pool binary yet. See [`PROGRESS.md`](PROGRESS.md) for verified state.
 
 ## Why Compute Commons Exists
 

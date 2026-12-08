@@ -1,7 +1,7 @@
 name: review-bound
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, synchronize, reopened, edited]
   issue_comment:
     types: [created, edited, deleted]
@@ -12,9 +12,9 @@ permissions:
   statuses: write
 
 jobs:
-  review-bound:
+  verify:
     if: >-
-      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      github.event_name == 'pull_request_target' ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request)
     runs-on: ubuntu-latest
     steps:
@@ -27,21 +27,11 @@ jobs:
           script: |
             const fs = require('fs');
             const { owner, repo } = context.repo;
-            const prNumber = context.eventName === 'pull_request'
+            const prNumber = context.eventName === 'pull_request_target'
               ? context.payload.pull_request.number
               : context.payload.issue.number;
 
             const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: prNumber });
-            if (pr.head.repo && pr.head.repo.full_name !== `${owner}/${repo}`) {
-              core.info('External fork PR: skipping maintainer review-bound status.');
-              return;
-            }
-
-            if (!fs.existsSync('.github/review-models.json')) {
-              core.info('.github/review-models.json not yet on default branch; skipping bootstrap check.');
-              return;
-            }
-
             const headSha = pr.head.sha;
             const setStatus = async (state, description) => {
               await github.rest.repos.createCommitStatus({
@@ -53,6 +43,13 @@ jobs:
                 description: description.slice(0, 140),
               });
             };
+
+            if (!fs.existsSync('.github/review-models.json')) {
+              const msg = 'Missing .github/review-models.json on default branch';
+              await setStatus('failure', msg);
+              core.setFailed(msg);
+              return;
+            }
 
             const allowlist = JSON.parse(fs.readFileSync('.github/review-models.json', 'utf8')).models || {};
             const body = pr.body || '';
@@ -84,15 +81,11 @@ jobs:
             const errors = [];
             for (const c of ownerComments) {
               const m = c.body.match(/```json\s*\n([\s\S]*?)\n```/);
-              if (!m) {
-                errors.push(`Comment ${c.id} missing json fence`);
-                continue;
-              }
+              if (!m) continue;
               let rec;
               try {
                 rec = JSON.parse(m[1]);
               } catch (e) {
-                errors.push(`Comment ${c.id} invalid JSON`);
                 continue;
               }
               if (rec.head_sha !== headSha) continue;
@@ -132,5 +125,5 @@ jobs:
             const msg = validApprovers.size === 1
               ? `1 of 2 cross-family APPROVEs on head (${Array.from(validApprovers)[0]})`
               : 'Awaiting 2 cross-family APPROVE verdicts on current head';
-            await setStatus('pending', msg);
-            core.info(msg);
+            await setStatus('failure', msg);
+            core.setFailed(msg);

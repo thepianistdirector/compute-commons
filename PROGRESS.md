@@ -7,7 +7,7 @@
 - **Milestone:** W0 → W1 transition (contributor-ready launch setup complete in T1; W1–W2 Python control plane implementation starting next).
 - **License verification:** `gh api repos/thepianistdirector/compute-commons/license --jq .license.spdx_id` confirmed `AGPL-3.0` on `main` without altering verbatim FSF license text.
 - **Tracking issue:** [#1](https://github.com/thepianistdirector/compute-commons/issues/1)
-- **Contributor quests:** 10 scoped quests published in [`tanduna/quests.json`](tanduna/quests.json) and mirrored to GitHub Issues labeled `quest`.
+- **Contributor quests:** 10 scoped quests published in [`tanduna/quests.json`](tanduna/quests.json) and mirrored to live GitHub Issues [`#3`–`#12`](https://github.com/thepianistdirector/compute-commons/issues?q=is%3Aissue+label%3Aquest) (superseding the initial planning draft in [`TASKS.md`](TASKS.md)).
 
 ## Milestone Checklist
 

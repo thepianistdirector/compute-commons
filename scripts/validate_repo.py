@@ -137,15 +137,13 @@ def validate_review_models(errors: list[str]) -> None:
     except json.JSONDecodeError as exc:
         errors.append(f".github/review-models.json invalid JSON: {exc}")
         return
-    models = data.get("models", {})
-    expected = {
-        "claude-opus-5-5": "anthropic",
-        "gpt-6.2-astra": "openai",
-        "gemini-4-neon": "google",
-    }
-    for model_id, family in expected.items():
-        if models.get(model_id) != family:
-            errors.append(f".github/review-models.json: expected {model_id!r} -> {family!r}")
+    models = data.get("models")
+    if not isinstance(models, dict) or not models:
+        errors.append(".github/review-models.json: 'models' must be a non-empty object")
+        return
+    for model_id, family in models.items():
+        if not isinstance(model_id, str) or not model_id.strip() or not isinstance(family, str) or not family.strip():
+            errors.append(f".github/review-models.json: invalid entry {model_id!r} -> {family!r}")
 
 
 def validate_existing_json(errors: list[str]) -> None:

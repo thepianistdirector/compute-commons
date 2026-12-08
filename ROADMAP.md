@@ -4,7 +4,7 @@
 
 ## The Purpose: What Changes for the People Who Use It
 
-Today, serious AI work — serving large open-weight models, running massive evaluation batches, and fine-tuning domain models — forces universities, independent research labs, hospitals, and small engineering teams onto expensive hyperscaler clouds where they rent hardware they do not control and ship private data off-premise. Meanwhile, those same teams **already own Apple Silicon Macs, Linux workstations, and GPU boxes that sit idle 70–85% of the day**, stranded on separate desks because turning heterogeneous machines into a trustworthy shared pool requires a full-time SRE team.
+Today, serious AI work — serving large open-weight models, running massive evaluation batches, and fine-tuning domain models — forces universities, independent research labs, hospitals, and small engineering teams onto expensive hyperscaler clouds where they rent hardware they do not control and ship private data off-premise. Meanwhile, those same teams **already own Apple Silicon Macs, Linux workstations, and GPU boxes that sit idle much of the day**, stranded on separate desks because turning heterogeneous machines into a trustworthy shared pool requires a full-time SRE team.
 
 ## 12-Month Vision (December 2026 → December 2027)
 

@@ -6,7 +6,7 @@ You can contribute through **[Compute Commons on Tanduna](https://tanduna.com/pr
 
 ## 1. Pick a Quest or Issue
 
-- Browse machine-readable quests in [`tanduna/quests.json`](tanduna/quests.json) or open GitHub Issues labeled `quest` (look for `good first issue` for small, self-contained starting points).
+- Browse machine-readable quests in [`tanduna/quests.json`](tanduna/quests.json) or open GitHub Issues labeled `quest` (`#3`–`#12`; look for `good first issue` for small, self-contained starting points). The original pre-launch task drafts remain archived in [`TASKS.md`](TASKS.md).
 - Check [`PROGRESS.md`](PROGRESS.md) and open PRs first so you do not duplicate work in flight.
 - Every quest lists its objective, acceptance criteria, allowed scope paths, test command, expected deliverable, and difficulty.
 
