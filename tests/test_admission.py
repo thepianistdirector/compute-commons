@@ -270,6 +270,30 @@ def test_malformed_schema_inputs_fail_closed_on_load() -> None:
     with pytest.raises(ValueError, match="Invalid memory kind"):
         NodeCapabilities.from_dict(bad_mem)
 
+    # Astra R2 S1: null identifiers must not coerce to the string "None"
+    null_id = json.loads(json.dumps(base_node))
+    null_id["node_id"] = None
+    with pytest.raises(ValueError, match="node_id"):
+        NodeCapabilities.from_dict(null_id)
+
+    # Astra R2 S2: operator estimates must be finite JSON numbers, not "NaN" strings
+    nan_estimate = json.loads(json.dumps(base_node))
+    nan_estimate["operator_estimates"] = {"peak_watts": "NaN"}
+    with pytest.raises(ValueError, match="peak_watts"):
+        NodeCapabilities.from_dict(nan_estimate)
+
+    with pytest.raises(ValueError, match="job_id"):
+        WorkloadSpec.from_dict(
+            {
+                "job_id": None,
+                "workload_type": "batch",
+                "runtime": "subprocess",
+                "min_memory_gib": 1.0,
+                "required_trust_zone": "lab-lan",
+                "data_handling": "no_persist",
+            }
+        )
+
     with pytest.raises(ValueError, match="Invalid workload_type"):
         WorkloadSpec.from_dict(
             {

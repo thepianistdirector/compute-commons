@@ -35,6 +35,13 @@ def _require_number(data: dict[str, Any], key: str) -> float:
     return out
 
 
+def _require_id(data: dict[str, Any], key: str) -> str:
+    val = data[key]
+    if not isinstance(val, str) or not val.strip():
+        raise ValueError(f"{key} must be a non-empty JSON string")
+    return val
+
+
 def _require_int(data: dict[str, Any], key: str) -> int:
     val = data[key]
     if isinstance(val, bool) or not isinstance(val, int):
@@ -267,8 +274,9 @@ class NodeCapabilities:
             if "allocated_memory_gib" in data
             else 0.0
         )
+        estimates = data.get("operator_estimates", {})
         return cls(
-            node_id=str(data["node_id"]),
+            node_id=_require_id(data, "node_id"),
             display_name=str(data["display_name"]),
             owner=str(data["owner"]),
             os=str(data["os"]),
@@ -281,7 +289,7 @@ class NodeCapabilities:
             allocated_memory_gib=alloc,
             hardware_facts={str(k): str(v) for k, v in data.get("hardware_facts", {}).items()},
             operator_estimates={
-                str(k): float(v) for k, v in data.get("operator_estimates", {}).items()
+                str(k): _require_number(estimates, k) for k in estimates
             },
         )
 
@@ -331,7 +339,7 @@ class WorkloadSpec:
         if data.get("min_bandwidth_mbps") is not None:
             bw = _require_number(data, "min_bandwidth_mbps")
         return cls(
-            job_id=str(data["job_id"]),
+            job_id=_require_id(data, "job_id"),
             workload_type=data["workload_type"],
             runtime=str(data["runtime"]),
             min_memory_gib=_require_number(data, "min_memory_gib"),
