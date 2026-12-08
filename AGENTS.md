@@ -1,0 +1,27 @@
+# Compute Commons — Agent & Maintainer Guide
+
+## 12-Month Vision & Owner Decisions (2026-12-08)
+
+- **Ambitious 12-month outcome:** Turn any research group, university lab, or small team's mismatched Apple Silicon Macs and Linux GPU boxes (LAN / Tailscale) into a sovereign, self-healing AI cloud in under 10 minutes — running 70B+ open-weight inference, high-throughput batch evaluation, and fault-tolerant multi-node fine-tuning (LoRA / low-bandwidth distributed training) with transparent placement, automatic owner preemption, honest metering, and optional cross-lab federation. *(owner: `2026-12-08-compute-commons-compute-commons-north-star-60445a`, `2026-12-08-compute-commons-compute-commons-ambition-direc-232855`)*
+- **First users & contributors:** Research groups, university labs, and small teams operating owned heterogeneous hardware (Apple Silicon Macs + Linux GPU boxes). *(owner: `2026-12-08-compute-commons-compute-commons-first-users-d67c5c`)*
+- **First functional release (Q1 / W1+W2):** A trusted local pool of 2+ heterogeneous nodes that registers capabilities, rejects incompatible jobs with clear causes before consuming resources, runs and cancels 1 inference model plus 1 bounded batch job, and benchmarks honestly against a single-machine baseline. *(owner: `2026-12-08-compute-commons-compute-commons-first-release-da3bcf`)*
+- **Scope boundary:** Explicitly excludes consumer AI subscription/credential pooling and public paid marketplaces. Early exploration and prototyping of distributed training and fine-tuning IS in scope. *(owner: `2026-12-08-compute-commons-compute-commons-out-of-scope-e3f0d2`)*
+
+## Stack & Layout
+
+- **Language:** Python 3.11+ (`pyproject.toml`, `uv`, `pytest`, `ruff`). Core domain logic stays stdlib-first and dependency-light so researchers and contributors on macOS and Linux can clone, test, and extend cleanly.
+- **Key paths:**
+  - `ROADMAP.md`: Full 12-month quarterly arc (Q1–Q4 / W1–W6) with observable user outcomes.
+  - `tanduna/quests.json`: Small, well-scoped contributor quests laddering up to the roadmap (mirrored to GitHub Issues labeled `quest`).
+  - `src/compute_commons/`: Capability contract, admission engine, control plane, runtime adapters, benchmark harness, metering ledger, and CLI.
+  - `tests/`: Automated pytest unit and live multi-node integration tests.
+  - `scripts/validate_repo.py`: Repository metadata, license, and quest schema validator.
+  - `.agents/skills/compute-commons-validation/SKILL.md`: Domain validation invariants.
+
+## Verification & Workflow
+
+- **CI runners:** This repository is public, so GitHub Actions uses GitHub's free hosted runners (`runs-on: ubuntu-latest`), not InstaBox (`owner: 2026-12-08-compute-commons-compute-commons-ci-runners-f5c704`). Run builds and tests in CI instead of on the Mac.
+- Baseline validation: `python3 scripts/validate_repo.py`
+- Code checks (once `pyproject.toml` lands in W1): `uv run ruff check . && uv run pytest`
+- Every change lands via one focused branch + worktree + PR with a failing test first, cross-family review (`review-bound` against `.github/review-models.json`), and green CI.
+- Never commit secrets, credentials, or private host addresses. Preserve verbatim `LICENSE` (`AGPL-3.0`).

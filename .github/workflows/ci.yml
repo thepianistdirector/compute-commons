@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+      - name: Validate repository invariants and quest schemas
+        run: uv run --python 3.12 python scripts/validate_repo.py
+      - name: Run Python lint and test suite (when package is present)
+        if: hashFiles('pyproject.toml') != ''
+        run: |
+          uv sync --dev
+          uv run ruff check .
+          uv run pytest

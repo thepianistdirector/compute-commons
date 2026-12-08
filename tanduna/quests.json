@@ -1,0 +1,252 @@
+{
+  "project": "compute-commons",
+  "repository": "https://github.com/thepianistdirector/compute-commons",
+  "license": "AGPL-3.0",
+  "updated_at": "2026-12-08",
+  "quests": [
+    {
+      "id": "CC-Q01",
+      "title": "Specify and validate device and workload capability schemas",
+      "milestone": "W1",
+      "objective": "Define typed Python schemas and a deterministic admission evaluator that models unified memory (Apple Silicon), discrete VRAM (Linux GPUs), runtimes, model licenses, network trust zones, and owner withdrawal policies.",
+      "acceptance_criteria": [
+        "Incompatible jobs (insufficient memory, unsupported runtime, disallowed model license, or withdrawn node) are rejected with machine-readable and human-readable reasons before consuming resources.",
+        "Measured hardware facts are represented separately from operator estimates, and a device owner can restrict allowed workload types or withdraw future capacity."
+      ],
+      "scope_paths": [
+        "pyproject.toml",
+        "src/compute_commons/models.py",
+        "src/compute_commons/admission.py",
+        "tests/test_admission.py"
+      ],
+      "test_command": "uv run pytest tests/test_admission.py",
+      "expected_deliverable": "Typed Python capability models, deterministic admission evaluator, CLI check-fit command, and passing unit tests.",
+      "difficulty": "good-first-issue",
+      "depends_on": [],
+      "labels": [
+        "quest",
+        "good first issue"
+      ]
+    },
+    {
+      "id": "CC-Q02",
+      "title": "Add community hardware capability fixtures for Apple Silicon and Linux GPUs",
+      "milestone": "W1",
+      "objective": "Create validated, realistic hardware profile fixtures covering contrasting owned machines (e.g., Apple Silicon Mac Studio, MacBook Pro, Linux RTX 4090 box, dual-GPU lab server) and workload fixtures for testing admission edge cases.",
+      "acceptance_criteria": [
+        "At least four distinct hardware node fixtures and three workload fixtures validate cleanly against the capability schema.",
+        "Tests verify both accepted placements and clear refusal reasons across heterogeneous memory, runtime, and license combinations."
+      ],
+      "scope_paths": [
+        "fixtures/nodes/",
+        "fixtures/workloads/",
+        "tests/test_fixtures.py"
+      ],
+      "test_command": "uv run pytest tests/test_fixtures.py",
+      "expected_deliverable": "JSON hardware/workload fixtures with explicit fact-vs-estimate labels and schema/admission test coverage.",
+      "difficulty": "good-first-issue",
+      "depends_on": [
+        "CC-Q01"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ]
+    },
+    {
+      "id": "CC-Q03",
+      "title": "Implement reproducible single-machine vs. pool baseline benchmark harness",
+      "milestone": "W1",
+      "objective": "Build a benchmark runner and CLI that measures queue time, start time, latency, throughput, and cancellation time on documented hardware for both inference and bounded batch workloads without assuming pool speedup.",
+      "acceptance_criteria": [
+        "Benchmark reports record hardware/runtime versions and compare local single-machine execution against pool execution on identical inputs.",
+        "Synthetic/local-process test runs are labeled distinctly from physical GPU measurements, and negative speedups are reported plainly."
+      ],
+      "scope_paths": [
+        "src/compute_commons/benchmark.py",
+        "src/compute_commons/cli.py",
+        "tests/test_benchmark.py",
+        "docs/work/W1-T2/acceptance.md"
+      ],
+      "test_command": "uv run pytest tests/test_benchmark.py",
+      "expected_deliverable": "Benchmark runner module, JSON/Markdown report exporter, CLI subcommand, and deterministic pytest coverage.",
+      "difficulty": "small",
+      "depends_on": [
+        "CC-Q01"
+      ],
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "CC-Q04",
+      "title": "Build token-authenticated node registry and bounded admission control plane",
+      "milestone": "W2",
+      "objective": "Implement the local cooperative control-plane HTTP API and scheduler supporting authenticated node registration, heartbeats, capacity withdrawal, bounded memory/concurrency admission, and structured placement explanations.",
+      "acceptance_criteria": [
+        "Unauthenticated or unapproved nodes cannot register or receive jobs, and admitted jobs never exceed a node's declared memory or concurrency bounds.",
+        "Every scheduling attempt records which nodes were excluded and why (incompatible, overloaded, stale heartbeat, or withdrawn)."
+      ],
+      "scope_paths": [
+        "src/compute_commons/control_plane.py",
+        "src/compute_commons/server.py",
+        "tests/test_control_plane.py"
+      ],
+      "test_command": "uv run pytest tests/test_control_plane.py",
+      "expected_deliverable": "HTTP control plane, authenticated node registry, bounded admission scheduler, and live local multi-node integration tests.",
+      "difficulty": "medium",
+      "depends_on": [
+        "CC-Q01"
+      ],
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "CC-Q05",
+      "title": "Implement OpenAI-compatible inference and bounded subprocess batch adapters",
+      "milestone": "W2",
+      "objective": "Create a narrow RuntimeAdapter protocol with an OpenAI-compatible HTTP inference adapter (for ollama, llama-server, vLLM, or mlx) and an isolated subprocess batch adapter with hard timeout and real cancellation.",
+      "acceptance_criteria": [
+        "A user can submit, observe, and cancel both an inference job and a bounded batch job across a live 2-node local pool.",
+        "Cancelled jobs terminate underlying subprocesses/requests promptly and transition to an explicit CANCELLED state with accurate timing."
+      ],
+      "scope_paths": [
+        "src/compute_commons/adapters/",
+        "src/compute_commons/worker.py",
+        "tests/test_adapters.py",
+        "tests/test_end_to_end_pool.py"
+      ],
+      "test_command": "uv run pytest tests/test_adapters.py tests/test_end_to_end_pool.py",
+      "expected_deliverable": "RuntimeAdapter protocol, inference and batch adapters, worker daemon loop, and live 2-node integration tests.",
+      "difficulty": "medium",
+      "depends_on": [
+        "CC-Q04"
+      ],
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "CC-Q06",
+      "title": "Handle sudden worker node loss with lease expiration and non-duplicate recovery",
+      "milestone": "W3",
+      "objective": "Implement lease timeout detection when a worker dies mid-job, transitioning jobs to an explicit recoverable or terminal failure state with idempotency guards that prevent hidden duplicate execution.",
+      "acceptance_criteria": [
+        "Killing a worker mid-execution transitions the job to a visible FAILED_NODE_LOST or RETRYABLE state without spawning silent duplicate runs.",
+        "Checkpoint restoration is claimed and enabled only for workload adapters that demonstrate verified checkpoint round-trip recovery."
+      ],
+      "scope_paths": [
+        "src/compute_commons/control_plane.py",
+        "src/compute_commons/worker.py",
+        "tests/test_failure_recovery.py"
+      ],
+      "test_command": "uv run pytest tests/test_failure_recovery.py",
+      "expected_deliverable": "Lease expiration manager, idempotent retry guard, and simulated worker-kill recovery tests.",
+      "difficulty": "medium",
+      "depends_on": [
+        "CC-Q05"
+      ],
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "CC-Q07",
+      "title": "Record honest placement explanations and measured resource metering ledger",
+      "milestone": "W3",
+      "objective": "Add an append-only metering ledger recording actual queue time, execution time, node identity, and placement rationale for completed, failed, and cancelled attempts while keeping operator cost estimates strictly separate.",
+      "acceptance_criteria": [
+        "Operators can query where any job ran, why that node beat alternatives, and its measured wall/device usage across all attempts.",
+        "Operator cost assumptions are labeled as estimates in a separate schema section from measured resource consumption."
+      ],
+      "scope_paths": [
+        "src/compute_commons/metering.py",
+        "src/compute_commons/cli.py",
+        "tests/test_metering.py"
+      ],
+      "test_command": "uv run pytest tests/test_metering.py",
+      "expected_deliverable": "Metering ledger module, CLI job explain view, and reconciliation tests covering cancelled and failed runs.",
+      "difficulty": "small",
+      "depends_on": [
+        "CC-Q04"
+      ],
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "CC-Q08",
+      "title": "Enforce tenant trust-zone boundaries and one-command owner node drain",
+      "milestone": "W4",
+      "objective": "Implement strict trust-zone tags and owner preemption/drain controls so sensitive team workloads never cross declared boundaries on retries and laptop/workstation owners can reclaim hardware gracefully.",
+      "acceptance_criteria": [
+        "A job cannot be scheduled or retried onto a node outside its declared trust zone, and expired tenant credentials block new submissions while following explicit active-job policy.",
+        "Draining a node stops new placements immediately while tracking active jobs cleanly to completion, cancellation, or explicit handoff."
+      ],
+      "scope_paths": [
+        "src/compute_commons/policy.py",
+        "src/compute_commons/control_plane.py",
+        "tests/test_trust_zones.py"
+      ],
+      "test_command": "uv run pytest tests/test_trust_zones.py",
+      "expected_deliverable": "Trust-zone policy enforcement, node drain API/CLI, and boundary/preemption test suite.",
+      "difficulty": "medium",
+      "depends_on": [
+        "CC-Q06"
+      ],
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "CC-Q09",
+      "title": "Publish pluggable runtime conformance test suite",
+      "milestone": "W5",
+      "objective": "Provide a reusable pytest conformance harness so contributors adding new runtimes (e.g., mlx, vLLM, llama.cpp, PyTorch) can verify capability reporting, admission, cancellation, and error semantics identically.",
+      "acceptance_criteria": [
+        "At least two distinct runtime adapters pass the shared conformance test suite without adapter-specific test forks.",
+        "Conformance output explicitly records supported vs. unsupported capabilities (such as checkpointing or streaming)."
+      ],
+      "scope_paths": [
+        "tests/conformance/",
+        "docs/runtime-conformance.md"
+      ],
+      "test_command": "uv run pytest tests/conformance/",
+      "expected_deliverable": "Reusable runtime conformance pytest suite and contributor guide for adding a new runtime adapter.",
+      "difficulty": "good-first-issue",
+      "depends_on": [
+        "CC-Q05"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ]
+    },
+    {
+      "id": "CC-Q10",
+      "title": "Prototype coordinated distributed fine-tuning job contract and worker rounds",
+      "milestone": "W5",
+      "objective": "Design and prototype a low-bandwidth distributed fine-tuning workload contract (LoRA / DiLoCo-style outer-step synchronization) for trusted heterogeneous pools, with checkpoint verification and honest single-node baseline comparison.",
+      "acceptance_criteria": [
+        "Distributed fine-tuning job spec models worker shards, synchronization cadence, checkpoint artifacts, and minimum interconnect bandwidth constraints.",
+        "A deterministic multi-worker local prototype demonstrates one full outer synchronization round, checkpoint save/restore after simulated worker loss, and baseline timing comparison."
+      ],
+      "scope_paths": [
+        "docs/design/distributed-finetuning.md",
+        "src/compute_commons/training.py",
+        "tests/test_distributed_finetuning.py"
+      ],
+      "test_command": "uv run pytest tests/test_distributed_finetuning.py",
+      "expected_deliverable": "Design note, distributed fine-tuning coordinator prototype, checkpoint recovery test, and benchmark protocol.",
+      "difficulty": "hard",
+      "depends_on": [
+        "CC-Q06",
+        "CC-Q03"
+      ],
+      "labels": [
+        "quest"
+      ]
+    }
+  ]
+}
