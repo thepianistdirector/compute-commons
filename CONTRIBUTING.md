@@ -6,7 +6,7 @@ You can contribute through **[Compute Commons on Tanduna](https://tanduna.com/pr
 
 ## 1. Pick a Quest or Issue
 
-- Browse machine-readable quests in [`tanduna/quests.json`](tanduna/quests.json) or open GitHub Issues labeled `quest` (`#3`–`#12`; look for `good first issue` for small, self-contained starting points). The original pre-launch task drafts remain archived in [`TASKS.md`](TASKS.md).
+- Browse the quarter's quests on [Tanduna](https://tanduna.com/projects/compute-commons) or in [`tanduna/quests.json`](tanduna/quests.json): seven waves from December 2026 to March 2027, each quest with work instructions, acceptance criteria, allowed paths and its test command. Quests marked `good-first-issue` are small and self-contained. The first ten quests are also mirrored as GitHub Issues labeled `quest` (`#3`–`#12`). The original pre-launch task drafts remain archived in [`TASKS.md`](TASKS.md).
 - Check [`PROGRESS.md`](PROGRESS.md) and open PRs first so you do not duplicate work in flight.
 - Every quest lists its objective, acceptance criteria, allowed scope paths, test command, expected deliverable, and difficulty.
 
