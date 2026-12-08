@@ -275,6 +275,8 @@ class NodeCapabilities:
             else 0.0
         )
         estimates = data.get("operator_estimates", {})
+        if not isinstance(estimates, dict):
+            raise ValueError("operator_estimates must be a JSON object")
         return cls(
             node_id=_require_id(data, "node_id"),
             display_name=str(data["display_name"]),

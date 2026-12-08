@@ -282,6 +282,12 @@ def test_malformed_schema_inputs_fail_closed_on_load() -> None:
     with pytest.raises(ValueError, match="peak_watts"):
         NodeCapabilities.from_dict(nan_estimate)
 
+    # Astra R3 S3: operator_estimates must be a JSON object, not an array
+    list_estimates = json.loads(json.dumps(base_node))
+    list_estimates["operator_estimates"] = [0]
+    with pytest.raises(ValueError, match="operator_estimates"):
+        NodeCapabilities.from_dict(list_estimates)
+
     with pytest.raises(ValueError, match="job_id"):
         WorkloadSpec.from_dict(
             {
