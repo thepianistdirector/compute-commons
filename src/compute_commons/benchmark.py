@@ -266,22 +266,37 @@ def render_markdown_report(report: ComparisonReport) -> str:
     """Render an honest, reproducible Markdown benchmark comparison."""
     b = report.baseline
     p = report.pool
+    b_hw = f"{b.hardware.label} / {b.hardware.runtime_name} {b.hardware.runtime_version}"
+    p_hw = f"{p.hardware.label} / {p.hardware.runtime_name} {p.hardware.runtime_version}"
     lines = [
         f"# Baseline vs. Pool Benchmark Report — `{report.workload_id}`",
         "",
         f"- **Input fingerprint:** `{report.input_fingerprint}`",
-        f"- **Baseline provenance:** `{b.provenance}` ({b.hardware.label} / {b.hardware.runtime_name} {b.hardware.runtime_version})",
-        f"- **Pool provenance:** `{p.provenance}` ({p.hardware.label} / {p.hardware.runtime_name} {p.hardware.runtime_version})",
+        f"- **Baseline provenance:** `{b.provenance}` ({b_hw})",
+        f"- **Pool provenance:** `{p.provenance}` ({p_hw})",
         f"- **Verdict:** `{report.speedup_verdict}` "
         f"(pool/baseline latency ratio = `{report.latency_ratio_pool_vs_baseline:.3f}`, "
         f"throughput ratio = `{report.throughput_ratio_pool_vs_baseline:.3f}`)",
         "",
         "| Metric | `single_machine_baseline` | `pool_execution` |",
         "|---|---:|---:|",
-        f"| Median queue (ms) | {b.summary['median_queue_ms']:.3f} | {p.summary['median_queue_ms']:.3f} |",
-        f"| Median start (ms) | {b.summary['median_start_ms']:.3f} | {p.summary['median_start_ms']:.3f} |",
-        f"| Median latency (ms) | {b.summary['median_latency_ms']:.3f} | {p.summary['median_latency_ms']:.3f} |",
-        f"| Median throughput (units/s) | {b.summary['median_throughput_units_per_sec']:.2f} | {p.summary['median_throughput_units_per_sec']:.2f} |",
+        (
+            f"| Median queue (ms) | {b.summary['median_queue_ms']:.3f} | "
+            f"{p.summary['median_queue_ms']:.3f} |"
+        ),
+        (
+            f"| Median start (ms) | {b.summary['median_start_ms']:.3f} | "
+            f"{p.summary['median_start_ms']:.3f} |"
+        ),
+        (
+            f"| Median latency (ms) | {b.summary['median_latency_ms']:.3f} | "
+            f"{p.summary['median_latency_ms']:.3f} |"
+        ),
+        (
+            f"| Median throughput (units/s) | "
+            f"{b.summary['median_throughput_units_per_sec']:.2f} | "
+            f"{p.summary['median_throughput_units_per_sec']:.2f} |"
+        ),
     ]
     if "cancel_ms" in b.summary or "cancel_ms" in p.summary:
         b_cancel = f"{b.summary['cancel_ms']:.3f}" if "cancel_ms" in b.summary else "n/a"
