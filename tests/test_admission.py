@@ -218,14 +218,32 @@ def test_reference_fixtures_and_cli_check_fit(capsys: pytest.CaptureFixture[str]
     bad_workload = REPO_ROOT / "fixtures/workloads/incompatible-70b-cuda.json"
 
     rc_ok = cli_main(
-        ["check-fit", "--node", str(mac_path), "--node", str(linux_path), "--workload", str(ok_workload), "--json"]
+        [
+            "check-fit",
+            "--node",
+            str(mac_path),
+            "--node",
+            str(linux_path),
+            "--workload",
+            str(ok_workload),
+            "--json",
+        ]
     )
     assert rc_ok == 0
     out_ok = json.loads(capsys.readouterr().out)
     assert out_ok["selected_node_id"] == "mac-studio-m2"
 
     rc_bad = cli_main(
-        ["check-fit", "--node", str(mac_path), "--node", str(linux_path), "--workload", str(bad_workload), "--json"]
+        [
+            "check-fit",
+            "--node",
+            str(mac_path),
+            "--node",
+            str(linux_path),
+            "--workload",
+            str(bad_workload),
+            "--json",
+        ]
     )
     assert rc_bad == 2
     out_bad = json.loads(capsys.readouterr().out)
