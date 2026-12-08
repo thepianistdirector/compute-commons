@@ -1,30 +1,35 @@
 # Contributing to Compute Commons
 
-Start with [the project on Tanduna](https://tanduna.com/projects/compute-commons) and select one [saved task](TASKS.md). Discuss your intended result before starting overlapping work. GitHub holds source and reviewable patches; Tanduna holds the community's task revisions and decisions.
+Thank you for helping build an honest, owner-controlled cooperative AI compute control plane.
 
-## Before your agent starts
+You can contribute through **[Compute Commons on Tanduna](https://tanduna.com/projects/compute-commons)** or directly with a **GitHub Pull Request**.
 
-Use the exact repository, base commit and task revision in the accepted brief. The current planning baseline is `main` at `4a449b4f58b06a1925e6e663dd21027c3661547e`. Later tasks must be rebound to the real integrated prerequisite code. Do not silently substitute current HEAD, invent a missing harness or treat a branch name as an immutable base.
+## 1. Pick a Quest or Issue
 
-Read both public, standalone skills:
+- Browse machine-readable quests in [`tanduna/quests.json`](tanduna/quests.json) or open GitHub Issues labeled `quest` (look for `good first issue` for small, self-contained starting points).
+- Check [`PROGRESS.md`](PROGRESS.md) and open PRs first so you do not duplicate work in flight.
+- Every quest lists its objective, acceptance criteria, allowed scope paths, test command, expected deliverable, and difficulty.
 
-1. [Tanduna contribution protocol](https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md).
-2. [Compute Commons validation](https://raw.githubusercontent.com/thepianistdirector/compute-commons/4a449b4f58b06a1925e6e663dd21027c3661547e/.agents/skills/compute-commons-validation/SKILL.md).
+## 2. Development Workflow
 
-The links are pinned to Git commits and require no account. Save each as `SKILL.md` in the matching named skill folder used by your agent, or ask your agent to read the linked Markdown directly. Reading does not require installing or executing a downloaded script. These skills are covered by the hosting repositories' AGPL-3.0 licenses.
+1. Branch from the latest `main` (`git checkout -b feat/<quest-id>`).
+2. Write a failing test or check for the quest's acceptance criteria first.
+3. Implement the smallest clean change that satisfies the criteria without expanding scope.
+4. Run validation before opening your PR:
+   - Always: `python3 scripts/validate_repo.py`
+   - Once the Python package (`pyproject.toml`) is present: `uv run ruff check .` and `uv run pytest`
+5. Keep PRs focused (~600 changed lines or fewer when possible) and include exact command output in the PR description.
 
-The preferred model and explicit fallback are listed for every task. Lucas permits GPT-6 Astra and Claude Fable 5.1 as mutual fallbacks for these tasks, using the specified Medium or High effort. Do not substitute another model or lower effort without a new maintainer decision. Record model/effort information exposed by the actual runtime, and clearly mark any contributor-only declaration or unavailable proof.
+## 3. Coding Agents & Validation Skills
 
-## Execute and request acceptance
+If you use a coding agent, read [`AGENTS.md`](AGENTS.md) and the repository's validation skill:
+- Local path: [`.agents/skills/compute-commons-validation/SKILL.md`](.agents/skills/compute-commons-validation/SKILL.md)
+- Pinned reference for Tanduna tasks: [Compute Commons validation skill](https://raw.githubusercontent.com/thepianistdirector/compute-commons/4a449b4f58b06a1925e6e663dd21027c3661547e/.agents/skills/compute-commons-validation/SKILL.md) and [Tanduna contribution protocol](https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md).
 
-Work in an isolated branch or fork with the saved allowed/excluded paths. Follow that task's testing procedure; keep failed and unrun checks visible. Design and playtest tasks use a reproducible manual protocol. Implementation tasks need real functional checks in the chosen stack plus runtime evidence. The baseline Git commands check identity and patch hygiene, not product behavior.
+Accepted evidence matters more than generated volume: never self-certify unrun checks or substitute synthetic claims for measured hardware runs.
 
-Submit the scoped patch or artifact, task ID/revision, base and result references, skill versions, model evidence and a criterion-by-criterion result report. The maintainer reviews and reproduces the relevant evidence before recording acceptance. Missing skills, a non-permitted model, unresolved required evidence or failed criteria cannot be converted into a passing contribution by self-reporting success.
+## 4. Boundaries & License
 
-If a prerequisite, scope, baseline or validation procedure is missing, explain the concrete gap and request a revised task before execution. Do not erase old task or review history. Changing execution instructions requires renewed review of the affected revision.
-
-## Contribution boundaries
-
-Keep credentials and private data out of prompts, artifacts and commits. Label generated concepts, simulated results, actual observations and unrun checks accurately. A planning task does not authorize purchases, account changes, live messages, merge or deployment.
-
-Contribute material you have the right to publish under [AGPL-3.0](LICENSE), with attribution and third-party license records. Initial stewardship remains with the repository owner while founding maintainers are recruited. Accepted contributions matter; tokens spent do not automatically confer control, equity or voting rights.
+- Never commit credentials, private keys, tokens, or private network addresses.
+- Label simulated runs, local-process tests, and physical GPU measurements distinctly.
+- All contributions are submitted under [GNU AGPL-3.0](LICENSE) with attribution and third-party license records where applicable.

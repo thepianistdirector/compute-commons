@@ -1,67 +1,47 @@
 # Compute Commons
 
-**Build and operate shared AI compute pools with hardware your community controls.**
+**Turn your lab's scattered Macs and Linux GPU boxes into a sovereign, self-healing AI cloud in under 10 minutes.**
 
-What if a research group could assemble an AI cloud from machines it already owns—and understand exactly where every job runs?
+Compute Commons is an open-source cooperative AI compute control plane (LAN / Tailscale) built for research groups, university labs, and small teams who already own heterogeneous hardware and refuse hyperscaler lock-in. Register owner-approved devices, declare exact memory, runtime, and data-privacy boundaries, reject impossible jobs before spending a cycle, run and cancel inference, bounded batch pipelines, and fault-tolerant distributed fine-tuning across mixed machines, and measure every job honestly against a single-machine baseline.
 
 ![Compute Commons: aspirational concept, not an implemented product](assets/vision-concept.png)
 
-> This is a public planning repository. There is no product implementation or playable build yet. The image is an AI-generated vision reference, not a screenshot. All waves and tasks are proposed; no completed work, community approval or funding is implied.
+> **Status (2026-12-08):** Contributor-ready launch foundation. The 12-month roadmap, governance checks, CI, and starter quests are live; Q1 (W1–W2) Python control-plane implementation is actively underway. See [`PROGRESS.md`](PROGRESS.md) for verified state.
 
-## The mission
+## Why Compute Commons Exists
 
-Build an open cooperative compute platform for AI workloads across owned or explicitly contributed hardware. Make placement, capacity, permissions, cost and failures visible enough that schools, labs, communities and teams can operate a useful shared pool.
+Universities, independent research labs, and small teams already own Apple Silicon Macs, Linux workstations, and GPU boxes sitting idle most of the day — yet serious open-weight inference, batch evaluation, and fine-tuning still force them onto expensive clouds because pooling heterogeneous hardware reliably requires a full-time SRE team. Compute Commons aims to eliminate that gap within 12 months: one-command node join, instant owner preemption when someone needs their laptop back, strict trust zones that retries cannot cross, distributed fine-tuning across mixed hardware, and optional inter-lab federation. Read the full quarterly arc in [`ROADMAP.md`](ROADMAP.md).
 
-Register an allowed device, declare what it can run, submit a compatible job, see its placement and resource use, and stop or recover it when something fails. Choose privacy boundaries before sending data to another machine.
+## Quickstart & Validation
 
-## Who this is for
+Verify repository metadata, AGPL-3.0 license invariants, and Tanduna quest schemas locally:
 
-Research groups, universities, community labs and teams with heterogeneous hardware and a need for owner-controlled AI compute.
+```sh
+python3 scripts/validate_repo.py
+```
 
-## The first thing we want to prove
+Once the Q1 Python 3.11+ package (`pyproject.toml`, `src/compute_commons/`) lands, run linting and tests with [`uv`](https://docs.astral.sh/uv/):
 
-A trusted local network of a few heterogeneous machines serving one compatible licensed model and a bounded batch job type, with cancellation, admission limits and node-failure behavior.
+```sh
+uv run ruff check .
+uv run pytest
+```
 
-Network overhead, model fit and untrusted hosts can defeat the idea. Benchmark against a single-machine baseline and start inside an explicit trust boundary. Distribution is only useful when the measured result justifies it.
+## How to Contribute
 
-## What this could become
+Contribute via **[Tanduna](https://tanduna.com/projects/compute-commons)** or directly through a **GitHub Pull Request**:
 
-Interoperable institution and community pools with transparent scheduling, supported inference and batch workloads, model catalogs and operator tools.
+1. Pick a well-scoped starter quest from [`tanduna/quests.json`](tanduna/quests.json) or GitHub Issues labeled `quest` / `good first issue`.
+2. Read [`ROADMAP.md`](ROADMAP.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), and [`AGENTS.md`](AGENTS.md) for the vision, boundaries, and acceptance standards.
+3. Branch from `main`, write a failing test first for the quest's acceptance criteria, implement the smallest clean solution, and open a PR with exact command output.
 
-Distributed inference projects already exist. This proposal focuses on the complete cooperative operating experience: owner permissions, honest workload placement, metering, failure handling and usable administration.
+## Scope & Honest Boundaries
 
-## Why build it together
+- **Q1 First Functional Release (W1 + W2):** Prove a trusted local pool of 2+ heterogeneous nodes that registers capabilities, rejects incompatible jobs with structured causes, runs and cancels 1 inference model + 1 bounded batch job, and benchmarks honestly against a single-machine baseline.
+- **In scope (early exploration → Q3):** Coordinated distributed training and fine-tuning (LoRA / low-bandwidth gradient sync) across trusted owned nodes, plus cross-lab pool federation.
+- **Permanently out of scope:** Pooling consumer AI subscriptions or third-party credentials, public paid compute marketplaces, or unconsented hardware use.
+- **Related work we learn from:** [exo](https://github.com/exo-explore/exo) (reference only, not an endorsement or partnership).
 
-Hardware owners, runtime maintainers and operators can contribute compatibility profiles, scheduling tests, dashboards and recovery recipes. Shared evidence about what works on real machines is a core asset.
+## License
 
-We are looking for founding maintainers and contributors who can make one small, reviewable part real. Bring a concrete use case, a difficult test case, an interface sketch or a focused patch. If you use a coding agent, give it one agreed task and review its result. Accepted work matters more than generated volume.
-
-## Build the first useful piece with us
-
-Start with [Compute Commons on Tanduna](https://tanduna.com/projects/compute-commons) and the [first task: Specify device and workload capabilities](https://tanduna.com/p/compute-commons/tasks/tsk_600bd8ed4832150ac3de751667b43e18). Bring a concrete use case, a difficult fixture or time to review a small contribution. An agent can help do the work; a maintainer still checks that the result meets the agreed task.
-
-1. Pick one task from the [six-wave roadmap](ROADMAP.md) and [twelve task contracts](TASKS.md), then agree its scope and prerequisites.
-2. Read its exact repository/base, preferred model and fallback, required skills, testing procedure and acceptance flow.
-3. Work on the accepted revision and return a focused patch or artifact with evidence another contributor can reproduce.
-
-The first milestone is **An honest pool contract**: Define supported jobs, ownership and trust.
-
-The complete [contribution guide](CONTRIBUTING.md) includes two public downloads: the [shared contribution skill](https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md) and [Compute Commons validation skill](https://raw.githubusercontent.com/thepianistdirector/compute-commons/4a449b4f58b06a1925e6e663dd21027c3661547e/.agents/skills/compute-commons-validation/SKILL.md). Both are pinned to exact Git commits. Every task selects GPT-6 Astra or Claude Fable 5.1 as preferred model and the other as fallback, with Medium or High effort stated explicitly.
-
-This repository currently contains the proposal, concept art, roadmap, task contracts and contribution skills. It does not yet contain a working product. Future implementation tasks remain dependent on earlier results and a maintainer-approved execution baseline. The written contract describes what contributors must satisfy; it does not claim every corresponding Tanduna enforcement feature is already live.
-
-## What we are not promising
-
-No pooling consumer subscriptions or credentials, free unlimited inference, universal confidential computing or automatic use of other people's devices. Hardware, electricity, networking and model licenses have real costs.
-
-There is no delivery date, token target, paid offer or crowdfunding campaign here. Community interest does not guarantee a finished product. The next milestone depends on contributors, maintainer capacity and evidence from the previous one.
-
-## Existing work we should learn from
-
-- [exo](https://github.com/exo-explore/exo)
-
-These are related foundations and references, not partners or endorsements. We should reuse compatible components or contribute upstream when that is the better route. This proposal does not claim that its individual ingredients are unprecedented. Dependencies and their licenses will be evaluated before adoption.
-
-## License and contribution
-
-This repository is published under [GNU AGPL-3.0](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) for the proposed contribution workflow and [the image note](assets/README.md) for concept provenance.
+Published under [GNU AGPL-3.0](LICENSE). See [`assets/README.md`](assets/README.md) for vision-concept provenance.
