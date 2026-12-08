@@ -144,6 +144,13 @@ def validate_review_models(errors: list[str]) -> None:
     for model_id, family in models.items():
         if not isinstance(model_id, str) or not model_id.strip() or not isinstance(family, str) or not family.strip():
             errors.append(f".github/review-models.json: invalid entry {model_id!r} -> {family!r}")
+    required_families = {"anthropic", "openai", "google"}
+    present_families = {v for v in models.values() if isinstance(v, str)}
+    missing_families = sorted(required_families - present_families)
+    if missing_families:
+        errors.append(
+            f".github/review-models.json: missing required review families {missing_families}"
+        )
 
 
 def validate_existing_json(errors: list[str]) -> None:
