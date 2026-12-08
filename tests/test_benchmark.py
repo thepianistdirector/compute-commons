@@ -143,3 +143,34 @@ def test_cli_bench_exports_json_and_markdown(tmp_path: Path) -> None:
     assert data["pool"]["provenance"] == "synthetic_local_process"
     assert data["input_fingerprint"]
     assert "Baseline vs. Pool Benchmark Report" in md_out.read_text(encoding="utf-8")
+
+
+def test_verdict_counts_pool_queue_overhead_not_only_execution_latency() -> None:
+    payload = {"batch_items": [1, 2]}
+
+    def same_speed(_data: dict, _cancel: bool) -> int:
+        time.sleep(0.002)
+        return 2
+
+    common = dict(
+        workload_id="ref-batch-queue",
+        workload_type="batch",
+        provenance="synthetic_local_process",
+        input_payload=payload,
+        runner=same_speed,
+        trials=2,
+        include_cancel_trial=False,
+    )
+    baseline = run_benchmark(
+        mode="single_machine_baseline", hardware=_sample_hardware("local"), **common
+    )
+    pool = run_benchmark(
+        mode="pool_execution",
+        hardware=_sample_hardware("pool"),
+        queue_hook=lambda: time.sleep(0.03),
+        **common,
+    )
+
+    report = compare_baseline_vs_pool(baseline, pool)
+    assert report.end_to_end_ratio_pool_vs_baseline > 1.05
+    assert report.speedup_verdict == "slower_than_baseline"

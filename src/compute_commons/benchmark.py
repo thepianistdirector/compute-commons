@@ -100,6 +100,7 @@ class ComparisonReport:
     baseline: BenchmarkSuiteResult
     pool: BenchmarkSuiteResult
     latency_ratio_pool_vs_baseline: float
+    end_to_end_ratio_pool_vs_baseline: float
     throughput_ratio_pool_vs_baseline: float
     speedup_verdict: Literal[
         "faster_than_baseline", "comparable_to_baseline", "slower_than_baseline"
@@ -112,6 +113,7 @@ class ComparisonReport:
             "baseline": self.baseline.to_dict(),
             "pool": self.pool.to_dict(),
             "latency_ratio_pool_vs_baseline": round(self.latency_ratio_pool_vs_baseline, 4),
+            "end_to_end_ratio_pool_vs_baseline": round(self.end_to_end_ratio_pool_vs_baseline, 4),
             "throughput_ratio_pool_vs_baseline": round(self.throughput_ratio_pool_vs_baseline, 4),
             "speedup_verdict": self.speedup_verdict,
         }
@@ -197,6 +199,9 @@ def run_benchmark(
         "median_queue_ms": statistics.median(t.queue_ms for t in completed),
         "median_start_ms": statistics.median(t.start_ms for t in completed),
         "median_latency_ms": statistics.median(t.latency_ms for t in completed),
+        "median_end_to_end_ms": statistics.median(
+            t.queue_ms + t.start_ms + t.latency_ms for t in completed
+        ),
         "median_throughput_units_per_sec": statistics.median(
             t.throughput_units_per_sec for t in completed
         ),
@@ -237,16 +242,19 @@ def compare_baseline_vs_pool(
     base_lat = max(0.001, baseline.summary["median_latency_ms"])
     pool_lat = max(0.001, pool.summary["median_latency_ms"])
     lat_ratio = pool_lat / base_lat
+    # The verdict uses submit-to-done time so pool queueing and dispatch overhead count.
+    base_e2e = max(0.001, baseline.summary["median_end_to_end_ms"])
+    e2e_ratio = max(0.001, pool.summary["median_end_to_end_ms"]) / base_e2e
 
     base_tp = baseline.summary["median_throughput_units_per_sec"]
     pool_tp = pool.summary["median_throughput_units_per_sec"]
     tp_ratio = (pool_tp / base_tp) if base_tp > 0 else 0.0
 
-    if lat_ratio <= 0.95:
+    if e2e_ratio <= 0.95:
         verdict: Literal[
             "faster_than_baseline", "comparable_to_baseline", "slower_than_baseline"
         ] = "faster_than_baseline"
-    elif lat_ratio >= 1.05:
+    elif e2e_ratio >= 1.05:
         verdict = "slower_than_baseline"
     else:
         verdict = "comparable_to_baseline"
@@ -257,6 +265,7 @@ def compare_baseline_vs_pool(
         baseline=baseline,
         pool=pool,
         latency_ratio_pool_vs_baseline=lat_ratio,
+        end_to_end_ratio_pool_vs_baseline=e2e_ratio,
         throughput_ratio_pool_vs_baseline=tp_ratio,
         speedup_verdict=verdict,
     )
@@ -275,7 +284,8 @@ def render_markdown_report(report: ComparisonReport) -> str:
         f"- **Baseline provenance:** `{b.provenance}` ({b_hw})",
         f"- **Pool provenance:** `{p.provenance}` ({p_hw})",
         f"- **Verdict:** `{report.speedup_verdict}` "
-        f"(pool/baseline latency ratio = `{report.latency_ratio_pool_vs_baseline:.3f}`, "
+        f"(pool/baseline end-to-end ratio = `{report.end_to_end_ratio_pool_vs_baseline:.3f}`, "
+        f"latency ratio = `{report.latency_ratio_pool_vs_baseline:.3f}`, "
         f"throughput ratio = `{report.throughput_ratio_pool_vs_baseline:.3f}`)",
         "",
         "| Metric | `single_machine_baseline` | `pool_execution` |",
@@ -291,6 +301,10 @@ def render_markdown_report(report: ComparisonReport) -> str:
         (
             f"| Median latency (ms) | {b.summary['median_latency_ms']:.3f} | "
             f"{p.summary['median_latency_ms']:.3f} |"
+        ),
+        (
+            f"| Median end-to-end (ms) | {b.summary['median_end_to_end_ms']:.3f} | "
+            f"{p.summary['median_end_to_end_ms']:.3f} |"
         ),
         (
             f"| Median throughput (units/s) | "

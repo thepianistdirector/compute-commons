@@ -6,7 +6,7 @@
 
 - **Input equivalence guard:** Both runs hash their canonical JSON input payload (`compute_input_fingerprint`). Comparing mismatched inputs raises `ValueError`.
 - **Separated timings:** Every trial records `queue_ms`, `start_ms`, `latency_ms`, `throughput_units_per_sec`, and (for cancellation trials) `cancel_ms`.
-- **No pre-promised speedup:** `compare_baseline_vs_pool` reports `slower_than_baseline`, `comparable_to_baseline`, or `faster_than_baseline` from measured median ratios.
+- **No pre-promised speedup:** `compare_baseline_vs_pool` reports `slower_than_baseline`, `comparable_to_baseline`, or `faster_than_baseline` from the measured median submit-to-done (end-to-end) ratio, so pool queueing and dispatch overhead count against the pool.
 - **Provenance separation:** CI and developer laptop rehearsals are tagged `synthetic_local_process`; physical GPU measurements are tagged `physical_hardware` with explicit OS, accelerator, memory, and runtime versions.
 
 ## Acceptance Criteria Mapping
