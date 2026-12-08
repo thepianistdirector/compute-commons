@@ -59,8 +59,9 @@ def test_wave_must_be_an_integer_from_one_to_seven(tmp_path, monkeypatch, bad):
     assert any("CC-Q99: wave" in e for e in _run(tmp_path, monkeypatch, quests))
 
 
-def test_size_must_be_s_m_or_l(tmp_path, monkeypatch):
-    quests = [_quest(f"CC-Q{i:02d}") for i in range(1, 7)] + [_quest("CC-Q99", size="XL")]
+@pytest.mark.parametrize("bad", ["XL", [], {}, 1])
+def test_size_must_be_s_m_or_l(tmp_path, monkeypatch, bad):
+    quests = [_quest(f"CC-Q{i:02d}") for i in range(1, 7)] + [_quest("CC-Q99", size=bad)]
     assert any("CC-Q99: size" in e for e in _run(tmp_path, monkeypatch, quests))
 
 

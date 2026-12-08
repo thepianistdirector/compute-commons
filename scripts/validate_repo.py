@@ -106,7 +106,7 @@ def validate_quests(errors: list[str]) -> None:
             wave = q["wave"]
             if isinstance(wave, bool) or not isinstance(wave, int) or not 1 <= wave <= MAX_WAVE:
                 errors.append(f"{qid}: wave must be an integer from 1 to {MAX_WAVE}")
-        if "size" in q and q["size"] not in VALID_SIZES:
+        if "size" in q and (not isinstance(q["size"], str) or q["size"] not in VALID_SIZES):
             errors.append(f"{qid}: size {q['size']!r} not in {sorted(VALID_SIZES)}")
 
         labels = q.get("labels")

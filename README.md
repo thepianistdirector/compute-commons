@@ -4,7 +4,7 @@
 
 ![Lab machines of different kinds joined into one shared pool (illustration)](docs/assets/cover.png)
 
-Research groups, university labs and small teams usually own a mix of machines: Apple Silicon Macs, Linux workstations, a GPU box or two. Most of the day those machines sit idle on separate desks, while the same team pays a cloud provider to run its AI models and sends its data off-site to do it. Compute Commons is free, open-source software that joins those machines into one shared pool. Before a job uses any machine, the pool checks that the job fits. If nothing fits, it refuses and says why. It runs the job where it fits, gives the machine back the moment its owner needs it, and reports honestly whether pooling was faster than one machine alone.
+Research groups, university labs and small teams usually own a mix of machines: Apple Silicon Macs, Linux workstations, a GPU box or two. Most of the day those machines sit idle on separate desks, while the same team pays a cloud provider to run its AI models and sends its data off-site to do it. Compute Commons is free, open-source software being built to join those machines into one shared pool. The pool will check that a job fits before it uses any machine, refuse with a clear reason when nothing fits, give a machine back the moment its owner needs it, and report honestly whether pooling was faster than one machine alone. Today the first piece works: `compute-commons check-fit` tells you which of your machines can take a job, and why the others cannot.
 
 ## Who it is for
 

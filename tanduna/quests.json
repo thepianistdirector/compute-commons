@@ -158,13 +158,13 @@
       "work_instructions": [
         "Create the package `src/compute_commons/commands/` with an `__init__.py` that discovers every module in the package with `pkgutil.iter_modules` and calls its `register(subparsers)` function, in sorted module-name order.",
         "Move the existing `check-fit` command from `src/compute_commons/cli.py` into `src/compute_commons/commands/check_fit.py` without changing its flags, output or exit codes (0 when a node fits, 2 when none does).",
-        "Move any other command already in `cli.py` at the base (for example `bench`, if CC-Q03 has merged) into its own module the same way.",
+        "Move the `bench` command added by CC-Q03 into `src/compute_commons/commands/bench.py` the same way, keeping its flags and output.",
         "Reduce `cli.py` to building the top-level parser, calling the registry, and dispatching; keep `compute_commons.cli:main` as the entry point.",
         "Add `tests/test_cli_registry.py`: a test that a temporary command module placed in the package is discovered, and a regression test that `check-fit` output and exit codes are byte-identical to the base commit for the reference fixtures."
       ],
       "acceptance_criteria": [
         "Adding a new file `src/compute_commons/commands/<name>.py` with a `register(subparsers)` function adds a working subcommand with no edit to `cli.py`.",
-        "`compute-commons check-fit` keeps the same flags, text output, `--json` output and exit codes as at the base commit (asserted by tests on the reference fixtures).",
+        "`compute-commons check-fit` and `compute-commons bench` keep the same flags, output and exit codes as at the base commit (asserted by tests on the reference fixtures).",
         "`compute-commons --help` lists every registered command."
       ],
       "scope_paths": [
@@ -177,7 +177,7 @@
       "difficulty": "small",
       "size": "M",
       "depends_on": [
-        "CC-Q01"
+        "CC-Q03"
       ],
       "labels": [
         "quest"
@@ -1078,12 +1078,13 @@
       "wave": 6,
       "objective": "Honest accounting starts with measurement. Each job records its wall time, CPU time and peak memory as measured values, kept separate from any estimate.",
       "work_instructions": [
-        "Create `src/compute_commons/metering.py` with a `JobMeter` that records start/end monotonic time, child CPU time (`resource.getrusage(RUSAGE_CHILDREN)`) and peak RSS (normalising macOS bytes vs Linux KiB).",
+        "Create `src/compute_commons/metering.py` with a `JobMeter` that records start/end monotonic time and reaps the job's own process with `os.wait4(pid, 0)`, taking CPU time and peak RSS from that process's rusage only (normalising macOS bytes vs Linux KiB). Never use the worker-wide `RUSAGE_CHILDREN` totals, which mix jobs.",
         "Call it from `src/compute_commons/worker.py` around every job and attach the readings, labeled `measured`, to the job report.",
         "Test with small child processes in `tests/test_metering.py`."
       ],
       "acceptance_criteria": [
         "Every finished, failed or cancelled job report carries wall time, CPU time and peak memory labeled `measured`.",
+        "Usage is per job: a small job run right after a memory-heavy one reports its own peak memory, and two overlapping jobs do not share CPU time (tested).",
         "Peak memory units are correct on both macOS and Linux (unit test of the normalisation).",
         "No estimate value is ever written into the measured fields."
       ],
@@ -1145,13 +1146,14 @@
       "objective": "The project promises to say plainly when pooling does not help. This quest runs the CC-Q03 benchmark against a real pool, labels the run as physical hardware, and reports slowdowns as clearly as speedups.",
       "work_instructions": [
         "Extend `src/compute_commons/benchmark.py` with a pool mode that submits the reference workloads through `client.py` and reads queue, start and end times from job reports.",
-        "Add `--pool URL` to the `bench` command; label runs `physical_hardware` only when every node's memory provenance is `measured`, otherwise `synthetic_local_process`.",
+        "Add `--pool URL` to the `bench` command. Label a run `physical_hardware` only when every trial's job report names a real runtime adapter (`ollama`, `llama_cpp`, `mlx` or the batch runner) and the job did not run against a stub; any stub, or a report that does not name its adapter, makes the run `synthetic_local_process`.",
+        "Report each node's memory provenance (`measured` or `estimated`) as a separate column; it never decides the run label.",
         "Reuse the CC-Q03 verdict thresholds unchanged.",
         "Test pool mode against an in-process pool with stub runtimes in `tests/test_benchmark_pool.py`."
       ],
       "acceptance_criteria": [
         "A pool run produces the same report fields as a single-machine run plus node IDs per trial.",
-        "The physical label is applied only under the measured-provenance rule.",
+        "The physical label depends only on how the trials executed (real adapter, no stub); a stub run on a node with measured memory is labeled synthetic (tested).",
         "A slower pool is reported `slower_than_baseline` with its ratio."
       ],
       "scope_paths": [
@@ -1166,6 +1168,9 @@
       "size": "M",
       "depends_on": [
         "CC-Q26",
+        "CC-Q27",
+        "CC-Q28",
+        "CC-Q29",
         "CC-Q03"
       ],
       "labels": [
@@ -1232,7 +1237,8 @@
       "size": "M",
       "depends_on": [
         "CC-Q22",
-        "CC-Q26"
+        "CC-Q26",
+        "CC-Q36"
       ],
       "labels": [
         "quest"
@@ -1400,7 +1406,8 @@
       "size": "M",
       "depends_on": [
         "CC-Q22",
-        "CC-Q26"
+        "CC-Q26",
+        "CC-Q36"
       ],
       "labels": [
         "quest"
