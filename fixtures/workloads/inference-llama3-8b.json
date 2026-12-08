@@ -1,0 +1,10 @@
+{
+  "job_id": "ref-inference-llama3-8b",
+  "workload_type": "inference",
+  "runtime": "ollama",
+  "min_memory_gib": 8.0,
+  "model_id": "llama-3.1-8b-instruct-q4_k_m",
+  "model_license": "llama3-community",
+  "required_trust_zone": "lab-lan",
+  "data_handling": "no_persist"
+}

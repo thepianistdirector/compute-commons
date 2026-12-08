@@ -1,0 +1,10 @@
+{
+  "job_id": "ref-batch-embeddings",
+  "workload_type": "batch",
+  "runtime": "pytorch-batch",
+  "min_memory_gib": 6.0,
+  "model_id": "bge-large-en-v1.5",
+  "model_license": "mit",
+  "required_trust_zone": "lab-lan",
+  "data_handling": "ephemeral_local"
+}

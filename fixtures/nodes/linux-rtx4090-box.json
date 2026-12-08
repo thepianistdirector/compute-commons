@@ -1,0 +1,42 @@
+{
+  "node_id": "linux-rtx4090-box",
+  "display_name": "Lab Rack Linux RTX 4090",
+  "owner": "lab-member-b",
+  "os": "ubuntu-24.04",
+  "accelerator": "nvidia-rtx-4090",
+  "memory": {
+    "total_gib": 24.0,
+    "available_gib": 23.0,
+    "kind": "discrete_vram",
+    "provenance": "measured"
+  },
+  "runtimes": {
+    "vllm": "0.6.4",
+    "llama.cpp": "b4300",
+    "pytorch-batch": "2.5.1"
+  },
+  "network": {
+    "trust_zones": ["lab-lan"],
+    "interconnect": "lan",
+    "bandwidth_mbps": 2500.0,
+    "provenance": "measured"
+  },
+  "policy": {
+    "accepting_jobs": true,
+    "allowed_workload_types": ["inference", "batch", "distributed_finetune"],
+    "allowed_model_licenses": ["apache-2.0", "mit"],
+    "max_concurrent_jobs": 1,
+    "max_job_memory_gib": 22.0,
+    "data_handling_modes": ["ephemeral_local", "no_persist", "shared_pool_storage"]
+  },
+  "active_jobs": 0,
+  "allocated_memory_gib": 0.0,
+  "hardware_facts": {
+    "gpu": "NVIDIA GeForce RTX 4090 24GB",
+    "cuda_version": "12.4"
+  },
+  "operator_estimates": {
+    "peak_watts": 450.0,
+    "usd_per_kwh": 0.18
+  }
+}

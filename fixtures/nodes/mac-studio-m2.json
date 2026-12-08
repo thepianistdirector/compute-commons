@@ -1,0 +1,42 @@
+{
+  "node_id": "mac-studio-m2",
+  "display_name": "Lab Mac Studio M2 Ultra",
+  "owner": "lab-member-a",
+  "os": "macos-15",
+  "accelerator": "apple-m2-ultra",
+  "memory": {
+    "total_gib": 64.0,
+    "available_gib": 52.0,
+    "kind": "unified",
+    "provenance": "measured"
+  },
+  "runtimes": {
+    "mlx": "0.21.0",
+    "ollama": "0.5.4",
+    "python-batch": "3.12"
+  },
+  "network": {
+    "trust_zones": ["lab-lan", "tailscale-core"],
+    "interconnect": "lan",
+    "bandwidth_mbps": 1000.0,
+    "provenance": "measured"
+  },
+  "policy": {
+    "accepting_jobs": true,
+    "allowed_workload_types": ["inference", "batch"],
+    "allowed_model_licenses": ["apache-2.0", "mit", "llama3-community"],
+    "max_concurrent_jobs": 2,
+    "max_job_memory_gib": 48.0,
+    "data_handling_modes": ["ephemeral_local", "no_persist"]
+  },
+  "active_jobs": 0,
+  "allocated_memory_gib": 0.0,
+  "hardware_facts": {
+    "chip": "Apple M2 Ultra",
+    "unified_memory_gib": "64"
+  },
+  "operator_estimates": {
+    "idle_watts": 45.0,
+    "usd_per_kwh": 0.18
+  }
+}
