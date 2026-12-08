@@ -6,7 +6,7 @@ Compute Commons is building an open-source cooperative AI compute control plane 
 
 ![Compute Commons: aspirational concept, not an implemented product](assets/vision-concept.png)
 
-> **Status (2026-12-08):** W1 in progress. The 12-month roadmap, governance checks, CI, starter quests (`#3`–`#12`), and the W1-T1 Python capability/admission engine (`compute-commons check-fit`) are implemented; the W1-T2 benchmark harness and W2 control plane are next. There is no runnable networked pool daemon yet. See [`PROGRESS.md`](PROGRESS.md) for verified state.
+> **Status (2026-12-08):** W1-T1 shipped ([#13](https://github.com/thepianistdirector/compute-commons/pull/13)): the executable capability contract, admission evaluator and `compute-commons check-fit` CLI run today against reference Mac Studio and Linux RTX 4090 fixtures. There is no networked pool yet; nine open quests (`CC-Q02`–`CC-Q10`, issues `#4`–`#12`) span Q1–Q3, starting with the Q1 release (`CC-Q02`–`CC-Q05`). See [`PROGRESS.md`](PROGRESS.md) for verified state.
 
 ## Why Compute Commons Exists
 
@@ -20,11 +20,12 @@ Verify repository metadata, AGPL-3.0 license invariants, and Tanduna quest schem
 python3 scripts/validate_repo.py
 ```
 
-Once the Q1 Python 3.11+ package (`pyproject.toml`, `src/compute_commons/`) lands, run linting and tests with [`uv`](https://docs.astral.sh/uv/):
+Lint, test, and check which pool node can take a workload (Python 3.11+, [`uv`](https://docs.astral.sh/uv/)):
 
 ```sh
 uv run ruff check .
 uv run pytest
+uv run compute-commons check-fit --node fixtures/nodes/mac-studio-m2.json --node fixtures/nodes/linux-rtx4090-box.json --workload fixtures/workloads/inference-llama3-8b.json
 ```
 
 ## How to Contribute

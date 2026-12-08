@@ -17,7 +17,7 @@ You can contribute through **[Compute Commons on Tanduna](https://tanduna.com/pr
 3. Implement the smallest clean change that satisfies the criteria without expanding scope.
 4. Run validation before opening your PR:
    - Always: `python3 scripts/validate_repo.py`
-   - Once the Python package (`pyproject.toml`) is present: `uv run ruff check .` and `uv run pytest`
+   - `uv run ruff check .` and `uv run pytest`
 5. Keep PRs focused (~600 changed lines or fewer when possible) and include exact command output in the PR description.
 
 ## 3. Coding Agents & Validation Skills

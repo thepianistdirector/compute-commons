@@ -4,10 +4,11 @@
 
 ## Current State
 
-- **Milestone:** W1 in progress — W1-T1 executable capability contract, admission evaluator, reference fixtures, and `compute-commons check-fit` CLI implemented in T2 (`CC-Q01`).
-- **License verification:** `gh api repos/thepianistdirector/compute-commons/license --jq .license.spdx_id` confirmed `AGPL-3.0` on `main` without altering verbatim FSF license text.
+- **Milestone:** W1 in progress. W1-T1 (`CC-Q01`) is merged: executable capability contract, fail-closed loaders, admission evaluator, reference fixtures and `compute-commons check-fit` CLI ([#13](https://github.com/thepianistdirector/compute-commons/pull/13), `a2825e0`).
+- **Maintainer work paused by owner scope rule (2026-12-08):** roadmap plus one foundation task, then stop. Unreviewed starting points stay on branches `task/T3-w1-baseline-benchmark` (closed PR #14, quest `CC-Q03`) and `task/T4-w2-control-plane` (quest `CC-Q04`).
+- **License verification:** `gh api repos/thepianistdirector/compute-commons/license --jq .license.spdx_id` returns `AGPL-3.0`.
 - **Tracking issue:** [#1](https://github.com/thepianistdirector/compute-commons/issues/1)
-- **Contributor quests:** 10 scoped quests published in [`tanduna/quests.json`](tanduna/quests.json) and mirrored to live GitHub Issues [`#3`–`#12`](https://github.com/thepianistdirector/compute-commons/issues?q=is%3Aissue+label%3Aquest) (superseding the initial planning draft in [`TASKS.md`](TASKS.md)).
+- **Contributor quests:** 10 quests in [`tanduna/quests.json`](tanduna/quests.json) (`CC-Q01` done, `CC-Q02`–`CC-Q10` open), all ten mirrored to GitHub Issues [`#3`–`#12`](https://github.com/thepianistdirector/compute-commons/issues?q=is%3Aissue+label%3Aquest); the nine open ones also exist as unpublished task drafts on the [Tanduna project page](https://tanduna.com/projects/compute-commons).
 
 ## Milestone Checklist
 
@@ -24,3 +25,4 @@
 | PR | Summary | Merge SHA |
 |---|---|---|
 | [#2](https://github.com/thepianistdirector/compute-commons/pull/2) | Contributor-ready 12-month roadmap, quests, docs, validator, and CI | `0b20e31` |
+| [#13](https://github.com/thepianistdirector/compute-commons/pull/13) | W1-T1 capability contract, admission engine, `check-fit` CLI (`CC-Q01`) | `a2825e0` |
