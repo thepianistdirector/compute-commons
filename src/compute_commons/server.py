@@ -1,0 +1,129 @@
+"""Stdlib HTTP JSON server exposing the Compute Commons control plane."""
+
+from __future__ import annotations
+
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
+
+from compute_commons.control_plane import ControlPlane, JobStatus
+from compute_commons.models import NodeCapabilities, WorkloadSpec
+
+
+def _bearer_token(handler: BaseHTTPRequestHandler) -> str | None:
+    auth = handler.headers.get("Authorization", "")
+    if auth.startswith("Bearer "):
+        return auth[len("Bearer ") :].strip()
+    return None
+
+
+class ControlPlaneServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+
+    def __init__(self, server_address: tuple[str, int], control_plane: ControlPlane) -> None:
+        self.control_plane = control_plane
+        super().__init__(server_address, _ControlPlaneHandler)
+
+
+class _ControlPlaneHandler(BaseHTTPRequestHandler):
+    server: ControlPlaneServer
+
+    def log_message(self, format: str, *args: Any) -> None:
+        return
+
+    def _read_json(self) -> dict[str, Any]:
+        length = int(self.headers.get("Content-Length", "0"))
+        raw = self.rfile.read(length) if length > 0 else b"{}"
+        data = json.loads(raw.decode("utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError("JSON body must be an object")
+        return data
+
+    def _send_json(self, status: int, payload: dict[str, Any]) -> None:
+        encoded = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(encoded)))
+        self.end_headers()
+        self.wfile.write(encoded)
+
+    def do_GET(self) -> None:  # noqa: N802
+        cp = self.server.control_plane
+        path = self.path.split("?", 1)[0].rstrip("/") or "/"
+        try:
+            if path == "/health":
+                self._send_json(200, {"status": "ok"})
+            elif path == "/nodes":
+                self._send_json(200, {"nodes": cp.list_nodes()})
+            elif path == "/jobs":
+                self._send_json(200, {"jobs": cp.list_jobs()})
+            elif path.startswith("/jobs/"):
+                job_id = path[len("/jobs/") :]
+                self._send_json(200, cp.get_job(job_id).to_dict())
+            else:
+                self._send_json(404, {"error": "not_found"})
+        except KeyError as exc:
+            self._send_json(404, {"error": str(exc)})
+
+    def do_POST(self) -> None:  # noqa: N802
+        cp = self.server.control_plane
+        path = self.path.split("?", 1)[0].rstrip("/") or "/"
+        token = _bearer_token(self)
+        try:
+            body = self._read_json()
+            if path == "/nodes/register":
+                caps = NodeCapabilities.from_dict(body)
+                reg = cp.register_node(token, caps)
+                self._send_json(200, {"node": reg.to_dict()})
+                return
+
+            if path == "/jobs":
+                workload = WorkloadSpec.from_dict(body)
+                record = cp.submit_job(workload)
+                status = 201 if record.status == JobStatus.ASSIGNED else 422
+                self._send_json(status, record.to_dict())
+                return
+
+            parts = [p for p in path.split("/") if p]
+            if len(parts) == 3 and parts[0] == "nodes" and parts[2] == "heartbeat":
+                caps = cp.heartbeat(
+                    token,
+                    parts[1],
+                    accepting_jobs=body.get("accepting_jobs"),
+                )
+                self._send_json(200, {"node": caps.to_dict()})
+                return
+
+            if len(parts) == 3 and parts[0] == "nodes" and parts[2] == "withdraw":
+                caps = cp.withdraw_node(token, parts[1])
+                self._send_json(200, {"node": caps.to_dict()})
+                return
+
+            if len(parts) == 3 and parts[0] == "jobs" and parts[2] == "cancel":
+                record = cp.cancel_job(parts[1])
+                self._send_json(200, record.to_dict())
+                return
+
+            if (
+                len(parts) == 5
+                and parts[0] == "nodes"
+                and parts[2] == "jobs"
+                and parts[4] == "complete"
+            ):
+                record = cp.complete_job(
+                    token,
+                    parts[1],
+                    parts[3],
+                    result=body.get("result"),
+                    error=body.get("error"),
+                )
+                self._send_json(200, record.to_dict())
+                return
+
+            self._send_json(404, {"error": "not_found"})
+        except PermissionError as exc:
+            self._send_json(401, {"error": str(exc)})
+        except KeyError as exc:
+            self._send_json(404, {"error": str(exc)})
+        except (ValueError, json.JSONDecodeError) as exc:
+            self._send_json(400, {"error": str(exc)})

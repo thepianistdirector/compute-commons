@@ -72,6 +72,7 @@ class Provenance(StrEnum):
 class RejectionCode(StrEnum):
     """Machine-readable causes explaining why a node refused a workload."""
 
+    NODE_OFFLINE = "node_offline"
     NODE_WITHDRAWN = "node_withdrawn"
     WORKLOAD_TYPE_DISALLOWED = "workload_type_disallowed"
     RUNTIME_UNSUPPORTED = "runtime_unsupported"
