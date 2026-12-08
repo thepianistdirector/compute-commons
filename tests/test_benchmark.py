@@ -1,0 +1,145 @@
+"""Tests for W1-T2 reproducible baseline performance experiment harness."""
+
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+import pytest
+
+from compute_commons.benchmark import (
+    HardwareProfile,
+    compare_baseline_vs_pool,
+    compute_input_fingerprint,
+    render_markdown_report,
+    run_benchmark,
+)
+from compute_commons.cli import main as cli_main
+
+
+def _sample_hardware(label: str) -> HardwareProfile:
+    return HardwareProfile(
+        label=label,
+        os="ubuntu-24.04",
+        accelerator="cpu-ci-rehearsal",
+        memory_gib=8.0,
+        runtime_name="python-local-rehearsal",
+        runtime_version="3.12",
+    )
+
+
+def test_benchmark_separates_queue_start_latency_throughput_and_cancel() -> None:
+    payload = {"prompt": "Summarize cooperative compute.", "max_tokens": 16}
+
+    def runner(data: dict, cancel_requested: bool) -> int:
+        time.sleep(0.005)
+        if cancel_requested:
+            return 0
+        return int(data["max_tokens"])
+
+    result = run_benchmark(
+        workload_id="ref-inference-8b",
+        workload_type="inference",
+        mode="single_machine_baseline",
+        provenance="synthetic_local_process",
+        hardware=_sample_hardware("single-box"),
+        input_payload=payload,
+        runner=runner,
+        trials=2,
+        include_cancel_trial=True,
+    )
+
+    assert len(result.trials) == 3
+    normal = [t for t in result.trials if not t.cancelled]
+    cancelled = [t for t in result.trials if t.cancelled]
+    assert len(normal) == 2
+    assert len(cancelled) == 1
+    assert cancelled[0].cancel_ms is not None and cancelled[0].cancel_ms >= 0.0
+    assert all(t.queue_ms >= 0.0 and t.start_ms >= 0.0 and t.latency_ms > 0.0 for t in normal)
+    assert all(t.throughput_units_per_sec > 0.0 for t in normal)
+    assert result.provenance == "synthetic_local_process"
+    assert result.summary["median_latency_ms"] > 0.0
+    assert result.summary["median_throughput_units_per_sec"] > 0.0
+
+
+def test_comparison_requires_identical_inputs_and_reports_negative_speedup_plainly() -> None:
+    payload = {"batch_items": [1, 2, 3, 4]}
+
+    def fast_local(_data: dict, _cancel: bool) -> int:
+        time.sleep(0.002)
+        return 4
+
+    def slow_pool(_data: dict, _cancel: bool) -> int:
+        time.sleep(0.015)
+        return 4
+
+    baseline = run_benchmark(
+        workload_id="ref-batch-embeddings",
+        workload_type="batch",
+        mode="single_machine_baseline",
+        provenance="synthetic_local_process",
+        hardware=_sample_hardware("local-node"),
+        input_payload=payload,
+        runner=fast_local,
+        trials=2,
+        include_cancel_trial=False,
+    )
+    pool = run_benchmark(
+        workload_id="ref-batch-embeddings",
+        workload_type="batch",
+        mode="pool_execution",
+        provenance="synthetic_local_process",
+        hardware=_sample_hardware("2-node-pool"),
+        input_payload=payload,
+        runner=slow_pool,
+        trials=2,
+        include_cancel_trial=False,
+    )
+
+    report = compare_baseline_vs_pool(baseline, pool)
+    assert report.input_fingerprint == compute_input_fingerprint(payload)
+    assert report.latency_ratio_pool_vs_baseline > 1.0
+    assert report.speedup_verdict == "slower_than_baseline"
+
+    md = render_markdown_report(report)
+    assert "slower_than_baseline" in md
+    assert "synthetic_local_process" in md
+    assert "single_machine_baseline" in md
+    assert "pool_execution" in md
+
+    different_pool = run_benchmark(
+        workload_id="ref-batch-embeddings",
+        workload_type="batch",
+        mode="pool_execution",
+        provenance="synthetic_local_process",
+        hardware=_sample_hardware("2-node-pool"),
+        input_payload={"batch_items": [1, 2, 3, 4, 5]},
+        runner=slow_pool,
+        trials=1,
+        include_cancel_trial=False,
+    )
+    with pytest.raises(ValueError, match="Input fingerprint mismatch"):
+        compare_baseline_vs_pool(baseline, different_pool)
+
+
+def test_cli_bench_exports_json_and_markdown(tmp_path: Path) -> None:
+    json_out = tmp_path / "bench.json"
+    md_out = tmp_path / "bench.md"
+    rc = cli_main(
+        [
+            "bench",
+            "--trials",
+            "2",
+            "--output-json",
+            str(json_out),
+            "--output-md",
+            str(md_out),
+        ]
+    )
+    assert rc == 0
+    data = json.loads(json_out.read_text(encoding="utf-8"))
+    assert data["baseline"]["provenance"] == "synthetic_local_process"
+    assert data["pool"]["provenance"] == "synthetic_local_process"
+    assert data["input_fingerprint"]
+    assert "Baseline vs. Pool Benchmark Report" in md_out.read_text(encoding="utf-8")

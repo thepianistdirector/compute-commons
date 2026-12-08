@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from compute_commons.admission import evaluate_pool
+from compute_commons.benchmark import render_markdown_report, run_local_rehearsal
 from compute_commons.models import NodeCapabilities, WorkloadSpec
 
 
@@ -40,6 +41,20 @@ def _cmd_check_fit(args: argparse.Namespace) -> int:
     return 0 if result.selected_node_id is not None else 2
 
 
+def _cmd_bench(args: argparse.Namespace) -> int:
+    report = run_local_rehearsal(trials=args.trials)
+    md = render_markdown_report(report)
+    if args.output_json:
+        Path(args.output_json).write_text(
+            json.dumps(report.to_dict(), indent=2) + "\n", encoding="utf-8"
+        )
+    if args.output_md:
+        Path(args.output_md).write_text(md, encoding="utf-8")
+    if not args.output_json and not args.output_md:
+        print(md, end="")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="compute-commons",
@@ -68,6 +83,26 @@ def build_parser() -> argparse.ArgumentParser:
         help="Emit structured JSON output.",
     )
     check_fit.set_defaults(func=_cmd_check_fit)
+
+    bench = sub.add_parser(
+        "bench",
+        help="Run a reproducible synthetic local-process baseline vs. pool rehearsal.",
+    )
+    bench.add_argument(
+        "--trials",
+        type=int,
+        default=3,
+        help="Number of completed trials per mode (default: 3).",
+    )
+    bench.add_argument(
+        "--output-json",
+        help="Optional path to write JSON benchmark report.",
+    )
+    bench.add_argument(
+        "--output-md",
+        help="Optional path to write Markdown benchmark report.",
+    )
+    bench.set_defaults(func=_cmd_bench)
     return parser
 
 
