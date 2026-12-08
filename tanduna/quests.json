@@ -154,7 +154,7 @@
       "title": "Let new commands plug into the CLI without editing one shared file",
       "milestone": "Q1",
       "wave": 1,
-      "objective": "Every feature this quarter adds a command (probe, join, job, token...). If they all edit one argparse file, contributors block each other with merge conflicts. This quest turns the CLI into a small plug-in registry so each command lives in its own file and parallel quests stop colliding.",
+      "objective": "Contributors can add a new command in its own file, so many people can build this quarter's features at the same time without blocking each other. Today every command edits one shared argparse file and parallel work collides; this quest turns the CLI into a small plug-in registry.",
       "work_instructions": [
         "Create the package `src/compute_commons/commands/` with an `__init__.py` that discovers every module in the package with `pkgutil.iter_modules` and calls its `register(subparsers)` function, in sorted module-name order.",
         "Move the existing `check-fit` command from `src/compute_commons/cli.py` into `src/compute_commons/commands/check_fit.py` without changing its flags, output or exit codes (0 when a node fits, 2 when none does).",
