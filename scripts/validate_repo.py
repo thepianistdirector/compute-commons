@@ -22,6 +22,9 @@ REQUIRED_FILES = [
 ]
 
 VALID_DIFFICULTIES = {"good-first-issue", "small", "medium", "hard"}
+VALID_SIZES = {"S", "M", "L"}
+MIN_QUESTS, MAX_QUESTS = 6, 100
+MAX_WAVE = 7
 
 
 def validate_license(errors: list[str]) -> None:
@@ -52,9 +55,11 @@ def validate_quests(errors: list[str]) -> None:
         errors.append("tanduna/quests.json: license must be 'AGPL-3.0'")
 
     quests = data.get("quests")
-    if not isinstance(quests, list) or not (6 <= len(quests) <= 12):
+    if not isinstance(quests, list) or not (MIN_QUESTS <= len(quests) <= MAX_QUESTS):
         found = len(quests) if isinstance(quests, list) else type(quests).__name__
-        errors.append(f"tanduna/quests.json: expected 6-12 quests, found {found}")
+        errors.append(
+            f"tanduna/quests.json: expected {MIN_QUESTS}-{MAX_QUESTS} quests, found {found}"
+        )
         return
 
     ids: set[str] = set()
@@ -96,6 +101,13 @@ def validate_quests(errors: list[str]) -> None:
         diff = q.get("difficulty")
         if diff not in VALID_DIFFICULTIES:
             errors.append(f"{qid}: difficulty {diff!r} not in {sorted(VALID_DIFFICULTIES)}")
+
+        if "wave" in q:
+            wave = q["wave"]
+            if isinstance(wave, bool) or not isinstance(wave, int) or not 1 <= wave <= MAX_WAVE:
+                errors.append(f"{qid}: wave must be an integer from 1 to {MAX_WAVE}")
+        if "size" in q and q["size"] not in VALID_SIZES:
+            errors.append(f"{qid}: size {q['size']!r} not in {sorted(VALID_SIZES)}")
 
         labels = q.get("labels")
         if not isinstance(labels, list) or "quest" not in labels:

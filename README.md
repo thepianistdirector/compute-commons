@@ -1,48 +1,68 @@
 # Compute Commons
 
-**12-month target: turn your lab's scattered Macs and Linux GPU boxes into a sovereign, self-healing AI cloud in under 10 minutes.**
+**Run your lab's AI work on the computers you already own.**
 
-Compute Commons is building an open-source cooperative AI compute control plane (LAN / Tailscale) for research groups, university labs, and small teams who already own heterogeneous hardware and refuse hyperscaler lock-in. The goal is to register owner-approved devices, declare exact memory, runtime, and data-privacy boundaries, reject impossible jobs before spending a cycle, run and cancel inference, bounded batch pipelines, and fault-tolerant distributed fine-tuning across mixed machines, and measure every job honestly against a single-machine baseline.
+![Lab machines of different kinds joined into one shared pool (illustration)](docs/assets/cover.png)
 
-![Compute Commons: aspirational concept, not an implemented product](assets/vision-concept.png)
+Research groups, university labs and small teams usually own a mix of machines: Apple Silicon Macs, Linux workstations, a GPU box or two. Most of the day those machines sit idle on separate desks, while the same team pays a cloud provider to run its AI models and sends its data off-site to do it. Compute Commons is free, open-source software that joins those machines into one shared pool. Before a job uses any machine, the pool checks that the job fits. If nothing fits, it refuses and says why. It runs the job where it fits, gives the machine back the moment its owner needs it, and reports honestly whether pooling was faster than one machine alone.
 
-> **Status (2026-12-08):** W1-T1 shipped ([#13](https://github.com/thepianistdirector/compute-commons/pull/13)): the executable capability contract, admission evaluator and `compute-commons check-fit` CLI run today against reference Mac Studio and Linux RTX 4090 fixtures. There is no networked pool yet; nine open quests (`CC-Q02`–`CC-Q10`, issues `#4`–`#12`) span Q1–Q3, starting with the Q1 release (`CC-Q02`–`CC-Q05`). See [`PROGRESS.md`](PROGRESS.md) for verified state.
+## Who it is for
 
-## Why Compute Commons Exists
+- **Labs and small teams** with a few to a few dozen owned machines who want to run open models (chat, embeddings, evaluation batches, later fine-tuning) without renting cloud GPUs or sending private data away.
+- **Owners of individual machines** who are happy to share spare capacity as long as they stay in control: when, what, and how much.
+- **Contributors** who want to build practical infrastructure for science and small teams.
 
-Universities, independent research labs, and small teams already own Apple Silicon Macs, Linux workstations, and GPU boxes sitting idle most of the day — yet serious open-weight inference, batch evaluation, and fine-tuning still force them onto expensive clouds because pooling heterogeneous hardware reliably requires a full-time SRE team. Compute Commons aims to eliminate that gap within 12 months: one-command node join, instant owner preemption when someone needs their laptop back, strict trust zones that retries cannot cross, distributed fine-tuning across mixed hardware, and optional inter-lab federation. Read the full quarterly arc in [`ROADMAP.md`](ROADMAP.md).
+## What works today
 
-## Quickstart & Validation
-
-Verify repository metadata, AGPL-3.0 license invariants, and Tanduna quest schemas locally:
-
-```sh
-python3 scripts/validate_repo.py
-```
-
-Lint, test, and check which pool node can take a workload (Python 3.11+, [`uv`](https://docs.astral.sh/uv/)):
+- **Machine and job description files:** a format for describing a machine (memory, chip, installed AI runtimes, the owner's sharing rules) and a job (memory needed, runtime, model license, data rules).
+- **A fit check:** `compute-commons check-fit` says which machine can take a job and, for every machine that cannot, the exact reason (not enough memory, wrong runtime, license not allowed, owner not sharing, and so on).
 
 ```sh
-uv run ruff check .
-uv run pytest
-uv run compute-commons check-fit --node fixtures/nodes/mac-studio-m2.json --node fixtures/nodes/linux-rtx4090-box.json --workload fixtures/workloads/inference-llama3-8b.json
+uv run compute-commons check-fit \
+  --node fixtures/nodes/mac-studio-m2.json \
+  --node fixtures/nodes/linux-rtx4090-box.json \
+  --workload fixtures/workloads/inference-llama3-8b.json
 ```
 
-## How to Contribute
+## Where it is going, in pictures
 
-Contribute via **[Tanduna](https://tanduna.com/projects/compute-commons)** or directly through a **GitHub Pull Request**:
+These are illustrations of the planned product, not screenshots.
 
-1. Pick a well-scoped starter quest from [`tanduna/quests.json`](tanduna/quests.json) or GitHub Issues labeled `quest` / `good first issue`.
-2. Read [`ROADMAP.md`](ROADMAP.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), and [`AGENTS.md`](AGENTS.md) for the vision, boundaries, and acceptance standards.
-3. Branch from `main`, write a failing test first for the quest's acceptance criteria, implement the smallest clean solution, and open a PR with exact command output.
+| An owner takes a laptop back; its job moves on | One job checked against five machines | The pool at a glance |
+|---|---|---|
+| ![An owner reclaims a laptop and its task moves to a tower](docs/assets/scene-reclaim.png) | ![A job accepted by two machines and refused by three](docs/assets/diagram-admission.png) | ![Pool dashboard mock with machine tiles and capacity bars](docs/assets/interface-pool.png) |
 
-## Scope & Honest Boundaries
+## What does not exist yet
 
-- **Q1 First Functional Release (W1 + W2):** Prove a trusted local pool of 2+ heterogeneous nodes that registers capabilities, rejects incompatible jobs with structured causes, runs and cancels 1 inference model + 1 bounded batch job, and benchmarks honestly against a single-machine baseline.
-- **In scope (early exploration → Q3):** Coordinated distributed training and fine-tuning (LoRA / low-bandwidth gradient sync) across trusted owned nodes, plus cross-lab pool federation.
-- **Permanently out of scope:** Pooling consumer AI subscriptions or third-party credentials, public paid compute marketplaces, or unconsented hardware use.
-- **Related work we learn from:** [exo](https://github.com/exo-explore/exo) (reference only, not an endorsement or partnership).
+There is no networked pool yet. Machines cannot join over the network, jobs cannot run remotely, and nothing measures speed on real hardware. Building that is the plan for the next three months. By early March 2027 we aim to ship a 0.2 release with which two machines on a LAN or Tailscale run and cancel real inference and batch jobs, owners can reclaim their machine at any moment, and a benchmark tells you honestly whether the pool helped.
+
+## Roadmap at a glance
+
+- **Next 3 months (Dec 2026 to early Mar 2027):** a two-machine pool you can install, with honest refusals, owner control and measured speed. The work is split into seven waves of quests.
+- **12 months:** pools of 10 to 50 machines that survive crashes, keep sensitive data on approved machines, fine-tune models across mixed hardware and share spare capacity with a partner lab.
+- **3 years:** the usual way labs run their everyday AI work on hardware they own.
+- **5 years:** a shared commons of research computing that institutions run together.
+
+The full plan is in [`ROADMAP.md`](ROADMAP.md).
+
+## How to help
+
+1. **Pick a quest.** Each quest is a small, self-contained task with acceptance criteria, the files it may change and the test command. You can find them on [Tanduna](https://tanduna.com/projects/compute-commons) and in [`tanduna/quests.json`](tanduna/quests.json). Quests marked `good-first-issue` need no prior knowledge of the code.
+2. **Read** [`CONTRIBUTING.md`](CONTRIBUTING.md) (and [`AGENTS.md`](AGENTS.md) if you work with a coding agent).
+3. **Write the failing test first**, make the smallest change that passes it, and open a pull request with the exact output of:
+
+```sh
+uv run ruff check . && uv run pytest && python3 scripts/validate_repo.py
+```
+
+Hardware reports help too. If you own an Apple Silicon Mac or a Linux GPU box, recorded probe output and real benchmark runs are valuable. Label every number as measured or estimated.
+
+## Boundaries
+
+- **Never in scope:** pooling consumer AI subscriptions or other people's credentials, a public paid compute marketplace, or using any machine without its owner's consent.
+- **Honesty rule:** every speed claim is measured against a single machine and labeled as real hardware or a local simulation. We publish slowdowns as plainly as speedups.
+- Related work we learn from: [exo](https://github.com/exo-explore/exo). This is a reference only, not an endorsement or partnership.
 
 ## License
 
-Published under [GNU AGPL-3.0](LICENSE). See [`assets/README.md`](assets/README.md) for vision-concept provenance.
+[GNU AGPL-3.0](LICENSE). Image credits and prompts: [`docs/assets/IMAGES.md`](docs/assets/IMAGES.md).
