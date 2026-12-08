@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 1,
+  "project": "compute-commons",
+  "quarter": "Q1 · Dec 2026–Feb 2027",
+  "note": "Target 6-wave grouping for a Tanduna re-plan. CC-Q11 to CC-Q63 are already published in these waves (tpub_2af34427…); CC-Q02 to CC-Q05 are still in the earlier wave-1 plan (tpub_9890b366…) and move into the waves below when re-plan ships. No quest appears twice.",
+  "waves": [
+    {
+      "name": "Wave 1 · Dec 8–21: machines describe themselves honestly",
+      "start": "2026-12-08",
+      "end": "2026-12-21",
+      "outcome": "A Mac or Linux box reports its real memory, chip and AI runtimes, and every refusal reason is explained in plain words.",
+      "quests": [
+        {
+          "quest": "CC-Q02",
+          "taskId": "tsk_e75adf4be3d3cbea8b1f5575ce370afb",
+          "publishedIn": "tpub_9890b3667bfe1dd8f7074c348e3ec49b"
+        },
+        {
+          "quest": "CC-Q03",
+          "taskId": "tsk_5c10e50caaf33433fac36052cb923bee",
+          "publishedIn": "tpub_9890b3667bfe1dd8f7074c348e3ec49b"
+        },
+        {
+          "quest": "CC-Q11",
+          "taskId": "tsk_081e1bb52e3a04906066e21fd4972289",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q12",
+          "taskId": "tsk_58de6a17489c646f73605a98b7b40aa8",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q13",
+          "taskId": "tsk_46c6852b62e6b78a5b67893c1f803134",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q14",
+          "taskId": "tsk_7c49a6b293e91661525bec02ada428c9",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q15",
+          "taskId": "tsk_31cb1ac5d1241015aa7085b9fc60ea16",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q16",
+          "taskId": "tsk_d27c566da19c105bde4e3976b4c47cc6",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q48",
+          "taskId": "tsk_d85ff35ca6697b561708c93892aaec7f",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q49",
+          "taskId": "tsk_549a5e68c4b7ee570ac01b9e27fffd45",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        }
+      ]
+    },
+    {
+      "name": "Wave 2 · Dec 22–Jan 4: owners set the rules for their machine",
+      "start": "2026-12-22",
+      "end": "2027-01-04",
+      "outcome": "One command writes a machine's description, and its owner decides when, what and how much it shares, without editing JSON.",
+      "quests": [
+        {
+          "quest": "CC-Q04",
+          "taskId": "tsk_d88a4b7216ab8f508fef939f76a24048",
+          "publishedIn": "tpub_9890b3667bfe1dd8f7074c348e3ec49b"
+        },
+        {
+          "quest": "CC-Q17",
+          "taskId": "tsk_4aa2fe9c474e6a44f590d6bfa6f45719",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q18",
+          "taskId": "tsk_ef6183939fe304c97dd8e577793eebfe",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q19",
+          "taskId": "tsk_bb11e37c1b059c860eb6a486a3e94fba",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q20",
+          "taskId": "tsk_ce230a31780044adf731387b7de5e7bb",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q21",
+          "taskId": "tsk_b8540100c801651734474865fa5fb67b",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q24",
+          "taskId": "tsk_b1266d19f361a3738acef71c7edb0d19",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q25",
+          "taskId": "tsk_aa5890997e648b0ae4d5264fb08fdb14",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q37",
+          "taskId": "tsk_394a58c25505c315977242e68ca2dd76",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q50",
+          "taskId": "tsk_4b890bfd1fdff5dd70a7b3cee714f96d",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q51",
+          "taskId": "tsk_0462ef5277ffb4c924728b1f640e206b",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        }
+      ]
+    },
+    {
+      "name": "Wave 3 · Jan 5–18: two machines become one pool",
+      "start": "2027-01-05",
+      "end": "2027-01-18",
+      "outcome": "Two owned machines join one pool with operator-issued tokens, anyone can see what the pool has, and every decision is logged.",
+      "quests": [
+        {
+          "quest": "CC-Q05",
+          "taskId": "tsk_4c9fe7e0b882a9eb7d79d33028762303",
+          "publishedIn": "tpub_9890b3667bfe1dd8f7074c348e3ec49b"
+        },
+        {
+          "quest": "CC-Q22",
+          "taskId": "tsk_202d4a038d6bd1bb3eaa5bd5522d61f8",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q23",
+          "taskId": "tsk_19dd9fc18618b079711fcc239a8594f2",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q30",
+          "taskId": "tsk_d6bb1571c0c7d2c9bd339dd2a13f78aa",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q31",
+          "taskId": "tsk_65eee084843adcdf528b3e2e7b9fc9cb",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q33",
+          "taskId": "tsk_aa77e0134bf872aaf1dadc1ebae94d22",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q35",
+          "taskId": "tsk_984aac715ad9741ca2effa29e3196a5d",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q39",
+          "taskId": "tsk_44d5da32dd5d3c70fba5bf52cec78d6b",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q52",
+          "taskId": "tsk_359bb4c0dc312a881e234d1a61d7b943",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q53",
+          "taskId": "tsk_deeef4255222c1f3aa8eea8cf1ee4317",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q54",
+          "taskId": "tsk_62d29b981d53a102cca4825bcb867d07",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        }
+      ]
+    },
+    {
+      "name": "Wave 4 · Jan 19–Feb 1: run and cancel real AI jobs",
+      "start": "2027-01-19",
+      "end": "2027-02-01",
+      "outcome": "A user submits, watches and cancels inference and batch jobs from the command line, served by Ollama, llama.cpp, MLX or vLLM.",
+      "quests": [
+        {
+          "quest": "CC-Q26",
+          "taskId": "tsk_df75e0552e152b63013421be0ce15f44",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q27",
+          "taskId": "tsk_4e1a92d053d50b71f5d42a8eba04b0fc",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q28",
+          "taskId": "tsk_6272266bab08502012a58432e82e28b7",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q29",
+          "taskId": "tsk_2d8eef628c447693f15f0d3db4f5429f",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q32",
+          "taskId": "tsk_c9be774e2f823de7fd88cdee5462baae",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q36",
+          "taskId": "tsk_743fa56c3e36fbafee69641dcedc61c7",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q38",
+          "taskId": "tsk_1e39ae7581053c2da5ff61c81c019429",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q55",
+          "taskId": "tsk_3ca4edd957284521629ab0e614a08166",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q56",
+          "taskId": "tsk_b6eb44cb40e433cea17bc614d69e861e",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        }
+      ]
+    },
+    {
+      "name": "Wave 5 · Feb 2–15: owners stay in charge and numbers stay honest",
+      "start": "2027-02-02",
+      "end": "2027-02-15",
+      "outcome": "Machines step back on their own when their owner needs them, and the pool's speed and usage are measured on real hardware and checked in CI.",
+      "quests": [
+        {
+          "quest": "CC-Q34",
+          "taskId": "tsk_32c7f73c4d03e421c0a6c447c774fd83",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q40",
+          "taskId": "tsk_47a21d3f39c394071783ff59eb0be33e",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q41",
+          "taskId": "tsk_b00efb7ddeeead2482757bba4b9a498c",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q42",
+          "taskId": "tsk_bdb7d023aa9aeffef396ee49b4c325f7",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q57",
+          "taskId": "tsk_725c7a9fe3f922ed7193b63c2918781a",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q58",
+          "taskId": "tsk_a6c4fc34565efdb3bf2d38e3c7f2bc3a",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q59",
+          "taskId": "tsk_58096ff7016ec403d60e00d78a5385d3",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q63",
+          "taskId": "tsk_30b813afabc434bb2bec14dcf8636c1e",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        }
+      ]
+    },
+    {
+      "name": "Wave 6 · Feb 16–Mar 1: a release strangers can install",
+      "start": "2027-02-16",
+      "end": "2027-03-01",
+      "outcome": "Someone outside the project installs the 0.2 release and runs a two-machine pool from the guide in under 30 minutes.",
+      "quests": [
+        {
+          "quest": "CC-Q43",
+          "taskId": "tsk_6f8b5a57b25215addc18fe8a05dc00ff",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q44",
+          "taskId": "tsk_6c1ebda064b76c4ea9513865fb578953",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q45",
+          "taskId": "tsk_7ef4478f7d8a83588b4540020ae019ac",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q46",
+          "taskId": "tsk_c6ac79d6829d18968946dbed5928dc77",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q47",
+          "taskId": "tsk_aea909b88f00ea4f41164119523fe9cd",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q60",
+          "taskId": "tsk_043441f057f46164ad59ca69f4dcaf9b",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q61",
+          "taskId": "tsk_1f4af9132f3d0c6e21d98047c6459735",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        },
+        {
+          "quest": "CC-Q62",
+          "taskId": "tsk_947f52b8558fbd1cf2d6f329bdff9618",
+          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+        }
+      ]
+    }
+  ]
+}

@@ -9,7 +9,7 @@
 - **License verification:** `gh api repos/thepianistdirector/compute-commons/license --jq .license.spdx_id` returns `AGPL-3.0`.
 - **Tracking issue:** [#1](https://github.com/thepianistdirector/compute-commons/issues/1)
 - **Contributor quests:** 63 quests in [`tanduna/quests.json`](tanduna/quests.json): `CC-Q01` done; the Q1 quarter (Dec 8, 2026 - Mar 7, 2027) is planned as six two-week waves holding `CC-Q02`-`CC-Q05` (published in the wave-1 plan `tpub_9890b3667bfe1dd8f7074c348e3ec49b`) and `CC-Q11`-`CC-Q63` (the quarter plan on [Tanduna](https://tanduna.com/projects/compute-commons)); `CC-Q06`-`CC-Q10` are later-quarter drafts. GitHub Issues [`#3`-`#12`](https://github.com/thepianistdirector/compute-commons/issues?q=is%3Aissue+label%3Aquest) mirror the first ten.
-- **Project images:** cover and three illustrations in [`docs/assets/`](docs/assets/IMAGES.md), made with Codex image generation.
+- **Project images:** cover and three illustrations in [`docs/assets/tanduna/`](docs/assets/tanduna/IMAGES.md), made with Codex image generation.
 
 ## Milestone Checklist
 

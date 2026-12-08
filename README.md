@@ -2,7 +2,7 @@
 
 **Run your lab's AI work on the computers you already own.**
 
-![Lab machines of different kinds joined into one shared pool (illustration)](docs/assets/cover.png)
+![Lab machines of different kinds joined into one shared pool (illustration)](docs/assets/tanduna/cover.png)
 
 Research groups, university labs and small teams usually own a mix of machines: Apple Silicon Macs, Linux workstations, a GPU box or two. Most of the day those machines sit idle on separate desks, while the same team pays a cloud provider to run its AI models and sends its data off-site to do it. Compute Commons is free, open-source software being built to join those machines into one shared pool. The pool will check that a job fits before it uses any machine, refuse with a clear reason when nothing fits, give a machine back the moment its owner needs it, and report honestly whether pooling was faster than one machine alone. Today the first piece works: `compute-commons check-fit` tells you which of your machines can take a job, and why the others cannot.
 
@@ -30,7 +30,7 @@ These are illustrations of the planned product, not screenshots.
 
 | An owner takes a laptop back; its job moves on | One job checked against five machines | The pool at a glance |
 |---|---|---|
-| ![An owner reclaims a laptop and its task moves to a tower](docs/assets/scene-reclaim.png) | ![A job accepted by two machines and refused by three](docs/assets/diagram-admission.png) | ![Pool dashboard mock with machine tiles and capacity bars](docs/assets/interface-pool.png) |
+| ![An owner reclaims a laptop and its task moves to a tower](docs/assets/tanduna/scene-reclaim.png) | ![A job accepted by two machines and refused by three](docs/assets/tanduna/diagram-admission.png) | ![Pool dashboard mock with machine tiles and capacity bars](docs/assets/tanduna/interface-pool.png) |
 
 ## What does not exist yet
 
@@ -65,4 +65,4 @@ Hardware reports help too. If you own an Apple Silicon Mac or a Linux GPU box, r
 
 ## License
 
-[GNU AGPL-3.0](LICENSE). Image credits and prompts: [`docs/assets/IMAGES.md`](docs/assets/IMAGES.md).
+[GNU AGPL-3.0](LICENSE). Image credits and prompts: [`docs/assets/tanduna/IMAGES.md`](docs/assets/tanduna/IMAGES.md).
