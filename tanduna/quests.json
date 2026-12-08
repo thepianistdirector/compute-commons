@@ -173,7 +173,7 @@
         "tests/test_cli_registry.py"
       ],
       "test_command": "uv run pytest tests/test_cli_registry.py",
-      "expected_deliverable": "A `commands/` plug-in package with auto-discovery, `check-fit` moved into it unchanged, and registry tests.",
+      "expected_deliverable": "A `commands/` plug-in package with auto-discovery, `check-fit` and `bench` moved into it unchanged, and registry tests.",
       "difficulty": "small",
       "size": "M",
       "depends_on": [
@@ -436,7 +436,7 @@
         "Add an optional `available_hours` list to `OwnerPolicy` in `src/compute_commons/models.py`: entries `{days: [mon..sun], start: 'HH:MM', end: 'HH:MM', timezone: IANA name}`; an end before start crosses midnight.",
         "Add `RejectionCode.OUTSIDE_OWNER_HOURS` and make `evaluate_admission(node, workload, now=None)` refuse outside the window (`now` defaults to the current UTC time).",
         "Nodes without `available_hours` behave exactly as before; existing callers keep working.",
-        "Add the new code to `docs/reference/refusal-codes.md`.",
+        "Add the new code to `docs/reference/refusal-codes.md` and the new field to `schema/node.schema.json` so the CC-Q15 drift test keeps passing.",
         "Test windows, midnight crossing, time zones and DST edges with fixed `now` values in `tests/test_owner_hours.py`."
       ],
       "acceptance_criteria": [
@@ -448,6 +448,7 @@
         "src/compute_commons/models.py",
         "src/compute_commons/admission.py",
         "docs/reference/refusal-codes.md",
+        "schema/node.schema.json",
         "tests/test_owner_hours.py"
       ],
       "test_command": "uv run pytest tests/test_owner_hours.py tests/test_admission.py",
@@ -455,6 +456,7 @@
       "difficulty": "medium",
       "size": "M",
       "depends_on": [
+        "CC-Q15",
         "CC-Q16"
       ],
       "labels": [
@@ -672,7 +674,7 @@
       "title": "Submit, watch and cancel jobs from the command line",
       "milestone": "Q1",
       "wave": 4,
-      "objective": "The pool is only useful if people can use it without writing HTTP calls. This quest gives users `job submit`, `job status`, `job logs` and `job cancel` on top of the CC-Q05 job API.",
+      "objective": "The pool is only useful if people can use it without writing HTTP calls. This quest gives users `job submit`, `job status`, `job cancel` and `job result` on top of the CC-Q05 job API.",
       "work_instructions": [
         "Extend `src/compute_commons/client.py` with job calls for the CC-Q05 endpoints (submit, status, cancel, result).",
         "Add `src/compute_commons/commands/job.py` registering `job submit WORKLOAD.json`, `job status ID [--watch]`, `job cancel ID`, `job result ID --out PATH`.",
@@ -694,6 +696,7 @@
       "difficulty": "small",
       "size": "M",
       "depends_on": [
+        "CC-Q20",
         "CC-Q23",
         "CC-Q05"
       ],
@@ -1171,6 +1174,7 @@
         "CC-Q27",
         "CC-Q28",
         "CC-Q29",
+        "CC-Q30",
         "CC-Q03"
       ],
       "labels": [
@@ -1339,7 +1343,11 @@
       "size": "S",
       "depends_on": [
         "CC-Q16",
-        "CC-Q20"
+        "CC-Q20",
+        "CC-Q21",
+        "CC-Q22",
+        "CC-Q23",
+        "CC-Q26"
       ],
       "labels": [
         "quest",
