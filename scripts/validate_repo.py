@@ -53,9 +53,8 @@ def validate_quests(errors: list[str]) -> None:
 
     quests = data.get("quests")
     if not isinstance(quests, list) or not (6 <= len(quests) <= 12):
-        errors.append(
-            f"tanduna/quests.json: expected 6-12 quests, found {len(quests) if isinstance(quests, list) else type(quests).__name__}"
-        )
+        found = len(quests) if isinstance(quests, list) else type(quests).__name__
+        errors.append(f"tanduna/quests.json: expected 6-12 quests, found {found}")
         return
 
     ids: set[str] = set()
@@ -79,11 +78,19 @@ def validate_quests(errors: list[str]) -> None:
                 errors.append(f"{qid}: missing non-empty string field {field!r}")
 
         criteria = q.get("acceptance_criteria")
-        if not isinstance(criteria, list) or len(criteria) < 2 or not all(isinstance(c, str) and c.strip() for c in criteria):
+        if (
+            not isinstance(criteria, list)
+            or len(criteria) < 2
+            or not all(isinstance(c, str) and c.strip() for c in criteria)
+        ):
             errors.append(f"{qid}: acceptance_criteria must be a list of >=2 non-empty strings")
 
         scope = q.get("scope_paths")
-        if not isinstance(scope, list) or len(scope) < 1 or not all(isinstance(s, str) and s.strip() for s in scope):
+        if (
+            not isinstance(scope, list)
+            or len(scope) < 1
+            or not all(isinstance(s, str) and s.strip() for s in scope)
+        ):
             errors.append(f"{qid}: scope_paths must be a non-empty list of strings")
 
         diff = q.get("difficulty")
@@ -142,7 +149,12 @@ def validate_review_models(errors: list[str]) -> None:
         errors.append(".github/review-models.json: 'models' must be a non-empty object")
         return
     for model_id, family in models.items():
-        if not isinstance(model_id, str) or not model_id.strip() or not isinstance(family, str) or not family.strip():
+        if (
+            not isinstance(model_id, str)
+            or not model_id.strip()
+            or not isinstance(family, str)
+            or not family.strip()
+        ):
             errors.append(f".github/review-models.json: invalid entry {model_id!r} -> {family!r}")
     required_families = {"anthropic", "openai", "google"}
     present_families = {v for v in models.values() if isinstance(v, str)}

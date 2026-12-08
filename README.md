@@ -6,7 +6,7 @@ Compute Commons is building an open-source cooperative AI compute control plane 
 
 ![Compute Commons: aspirational concept, not an implemented product](assets/vision-concept.png)
 
-> **Status (2026-12-08):** Contributor-ready launch foundation. The 12-month roadmap, governance checks, CI, and 10 starter quests (`#3`–`#12`) are live; Q1 (W1–W2) Python control-plane implementation is starting next. There is no runnable pool binary yet. See [`PROGRESS.md`](PROGRESS.md) for verified state.
+> **Status (2026-12-08):** W1 in progress. The 12-month roadmap, governance checks, CI, starter quests (`#3`–`#12`), and the W1-T1 Python capability/admission engine (`compute-commons check-fit`) are implemented; the W1-T2 benchmark harness and W2 control plane are next. There is no runnable networked pool daemon yet. See [`PROGRESS.md`](PROGRESS.md) for verified state.
 
 ## Why Compute Commons Exists
 

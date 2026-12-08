@@ -1,0 +1,10 @@
+{
+  "job_id": "ref-incompatible-70b-cuda",
+  "workload_type": "inference",
+  "runtime": "vllm",
+  "min_memory_gib": 44.0,
+  "model_id": "llama-3.1-70b-instruct-q4",
+  "model_license": "proprietary-restricted",
+  "required_trust_zone": "lab-lan",
+  "data_handling": "no_persist"
+}
