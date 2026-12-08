@@ -4,7 +4,7 @@
 >
 > **Honesty rule:** a milestone counts as done only when its outcome is shown with reproducible evidence. Speed is always measured against a single machine and labeled as real hardware or a local simulation. Slowdowns are published as plainly as speedups.
 
-## Next 3 months (Dec 8, 2026 - Mar 7, 2027)
+## Next 3 months (Dec 8, 2026 - Mar 1, 2027)
 
 The quarter is planned as six two-week waves. Every quest below is published on [Tanduna](https://tanduna.com/projects/compute-commons) with work instructions, acceptance criteria, allowed paths and test commands; [`tanduna/quests.json`](tanduna/quests.json) holds the same data.
 
@@ -129,7 +129,7 @@ Later-quarter quests already drafted: `CC-Q06` Handle sudden worker node loss wi
 
 ## 3 years (2029)
 
-By the end of 2029 Compute Commons is the usual way a university lab or small team runs its everyday AI work. A 30-person lab serves its chat and embedding models, runs its evaluation batches and does its weekly fine-tuning on the machines it already owns. Its data stays inside the building, and it can show exactly where each job ran and what it cost in energy. Hundreds of lab pools connect into regional federations that lend each other idle capacity overnight under signed, auditable agreements. Every common Mac and GPU model has a certified hardware profile contributed by the community. For routine workloads, a lab's cloud AI bill becomes an exception rather than a fixed cost.
+By the end of 2029 Compute Commons is the usual way a university lab or small team runs its everyday AI work. A 30-person lab serves its chat and embedding models, runs its evaluation batches and does its weekly fine-tuning on the machines it already owns. Its data stays inside the building, and it can show exactly where each job ran and what it used, with energy and cost labeled as estimates. Hundreds of lab pools connect into regional federations that lend each other idle capacity overnight under signed, auditable agreements. Every common Mac and GPU model has a certified hardware profile contributed by the community. For routine workloads, a lab's cloud AI bill becomes an exception rather than a fixed cost.
 
 ## 5 years (2031)
 
