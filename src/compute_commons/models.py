@@ -2,14 +2,57 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 MemoryKind = Literal["unified", "discrete_vram", "system_ram"]
 InterconnectKind = Literal["lan", "tailscale", "infiniband", "loopback"]
 WorkloadType = Literal["inference", "batch", "distributed_finetune"]
 DataHandlingMode = Literal["ephemeral_local", "no_persist", "shared_pool_storage"]
+
+_VALID_MEMORY_KINDS = frozenset(get_args(MemoryKind))
+_VALID_INTERCONNECTS = frozenset(get_args(InterconnectKind))
+_VALID_WORKLOAD_TYPES = frozenset(get_args(WorkloadType))
+_VALID_DATA_HANDLING = frozenset(get_args(DataHandlingMode))
+
+
+def _require_bool(data: dict[str, Any], key: str) -> bool:
+    val = data[key]
+    if not isinstance(val, bool):
+        raise ValueError(f"{key} must be a JSON boolean, got {type(val).__name__}")
+    return val
+
+
+def _require_number(data: dict[str, Any], key: str) -> float:
+    val = data[key]
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        raise ValueError(f"{key} must be a number, got {type(val).__name__}")
+    out = float(val)
+    if not math.isfinite(out):
+        raise ValueError(f"{key} must be finite")
+    return out
+
+
+def _require_int(data: dict[str, Any], key: str) -> int:
+    val = data[key]
+    if isinstance(val, bool) or not isinstance(val, int):
+        raise ValueError(f"{key} must be an integer, got {type(val).__name__}")
+    return val
+
+
+def _require_str_tuple(
+    data: dict[str, Any], key: str, *, default: tuple[str, ...] | None = None
+) -> tuple[str, ...]:
+    if key not in data:
+        if default is not None:
+            return default
+        raise KeyError(key)
+    val = data[key]
+    if not isinstance(val, list) or not all(isinstance(item, str) and item.strip() for item in val):
+        raise ValueError(f"{key} must be a JSON list of non-empty strings")
+    return tuple(val)
 
 
 class Provenance(StrEnum):
@@ -36,16 +79,28 @@ class RejectionCode(StrEnum):
 
 @dataclass(frozen=True)
 class MemorySpec:
+    """Memory budget for a node.
+
+    `available_gib` is the baseline pool-usable memory budget before subtracting
+    active pool reservations (`NodeCapabilities.allocated_memory_gib`).
+    """
+
     total_gib: float
     available_gib: float
     kind: MemoryKind
     provenance: Provenance = Provenance.MEASURED
 
     def __post_init__(self) -> None:
-        if self.total_gib <= 0:
-            raise ValueError("total_gib must be positive")
-        if self.available_gib < 0 or self.available_gib > self.total_gib:
-            raise ValueError("available_gib must be within [0, total_gib]")
+        if not math.isfinite(self.total_gib) or self.total_gib <= 0:
+            raise ValueError("total_gib must be finite and positive")
+        if (
+            not math.isfinite(self.available_gib)
+            or self.available_gib < 0
+            or self.available_gib > self.total_gib
+        ):
+            raise ValueError("available_gib must be finite and within [0, total_gib]")
+        if self.kind not in _VALID_MEMORY_KINDS:
+            raise ValueError(f"Invalid memory kind: {self.kind!r}")
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -58,8 +113,8 @@ class MemorySpec:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> MemorySpec:
         return cls(
-            total_gib=float(data["total_gib"]),
-            available_gib=float(data["available_gib"]),
+            total_gib=_require_number(data, "total_gib"),
+            available_gib=_require_number(data, "available_gib"),
             kind=data["kind"],
             provenance=Provenance(data.get("provenance", "measured")),
         )
@@ -75,8 +130,12 @@ class NetworkSpec:
     def __post_init__(self) -> None:
         if not self.trust_zones:
             raise ValueError("trust_zones must not be empty")
-        if self.bandwidth_mbps is not None and self.bandwidth_mbps <= 0:
-            raise ValueError("bandwidth_mbps must be positive when set")
+        if self.interconnect not in _VALID_INTERCONNECTS:
+            raise ValueError(f"Invalid interconnect: {self.interconnect!r}")
+        if self.bandwidth_mbps is not None and (
+            not math.isfinite(self.bandwidth_mbps) or self.bandwidth_mbps <= 0
+        ):
+            raise ValueError("bandwidth_mbps must be finite and positive when set")
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -88,11 +147,13 @@ class NetworkSpec:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> NetworkSpec:
-        bw = data.get("bandwidth_mbps")
+        bw = None
+        if data.get("bandwidth_mbps") is not None:
+            bw = _require_number(data, "bandwidth_mbps")
         return cls(
-            trust_zones=tuple(data["trust_zones"]),
+            trust_zones=_require_str_tuple(data, "trust_zones"),
             interconnect=data["interconnect"],
-            bandwidth_mbps=float(bw) if bw is not None else None,
+            bandwidth_mbps=bw,
             provenance=Provenance(data.get("provenance", "measured")),
         )
 
@@ -107,10 +168,20 @@ class OwnerPolicy:
     data_handling_modes: tuple[DataHandlingMode, ...] = ("ephemeral_local", "no_persist")
 
     def __post_init__(self) -> None:
-        if self.max_concurrent_jobs < 0:
-            raise ValueError("max_concurrent_jobs must be >= 0")
-        if self.max_job_memory_gib is not None and self.max_job_memory_gib <= 0:
-            raise ValueError("max_job_memory_gib must be positive when set")
+        if not isinstance(self.accepting_jobs, bool):
+            raise ValueError("accepting_jobs must be a bool")
+        for wt in self.allowed_workload_types:
+            if wt not in _VALID_WORKLOAD_TYPES:
+                raise ValueError(f"Invalid allowed workload type: {wt!r}")
+        for dm in self.data_handling_modes:
+            if dm not in _VALID_DATA_HANDLING:
+                raise ValueError(f"Invalid data_handling_mode: {dm!r}")
+        if isinstance(self.max_concurrent_jobs, bool) or self.max_concurrent_jobs < 0:
+            raise ValueError("max_concurrent_jobs must be an integer >= 0")
+        if self.max_job_memory_gib is not None and (
+            not math.isfinite(self.max_job_memory_gib) or self.max_job_memory_gib <= 0
+        ):
+            raise ValueError("max_job_memory_gib must be finite and positive when set")
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -124,16 +195,22 @@ class OwnerPolicy:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> OwnerPolicy:
-        cap = data.get("max_job_memory_gib")
+        cap = None
+        if data.get("max_job_memory_gib") is not None:
+            cap = _require_number(data, "max_job_memory_gib")
+        allowed_types: Any = _require_str_tuple(data, "allowed_workload_types")
+        handling_modes: Any = _require_str_tuple(
+            data,
+            "data_handling_modes",
+            default=("ephemeral_local", "no_persist"),
+        )
         return cls(
-            accepting_jobs=bool(data["accepting_jobs"]),
-            allowed_workload_types=tuple(data["allowed_workload_types"]),
-            allowed_model_licenses=tuple(data.get("allowed_model_licenses", ())),
-            max_concurrent_jobs=int(data["max_concurrent_jobs"]),
-            max_job_memory_gib=float(cap) if cap is not None else None,
-            data_handling_modes=tuple(
-                data.get("data_handling_modes", ("ephemeral_local", "no_persist"))
-            ),
+            accepting_jobs=_require_bool(data, "accepting_jobs"),
+            allowed_workload_types=allowed_types,
+            allowed_model_licenses=_require_str_tuple(data, "allowed_model_licenses", default=()),
+            max_concurrent_jobs=_require_int(data, "max_concurrent_jobs"),
+            max_job_memory_gib=cap,
+            data_handling_modes=handling_modes,
         )
 
 
@@ -156,12 +233,13 @@ class NodeCapabilities:
     def __post_init__(self) -> None:
         if not self.node_id.strip():
             raise ValueError("node_id must be non-empty")
-        if self.active_jobs < 0:
+        if isinstance(self.active_jobs, bool) or self.active_jobs < 0:
             raise ValueError("active_jobs must be >= 0")
-        if self.allocated_memory_gib < 0:
-            raise ValueError("allocated_memory_gib must be >= 0")
+        if not math.isfinite(self.allocated_memory_gib) or self.allocated_memory_gib < 0:
+            raise ValueError("allocated_memory_gib must be finite and >= 0")
 
     def free_memory_gib(self) -> float:
+        """Remaining allocatable memory (`memory.available_gib - allocated_memory_gib`)."""
         return max(0.0, self.memory.available_gib - self.allocated_memory_gib)
 
     def to_dict(self) -> dict[str, Any]:
@@ -183,6 +261,12 @@ class NodeCapabilities:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> NodeCapabilities:
+        active = _require_int(data, "active_jobs") if "active_jobs" in data else 0
+        alloc = (
+            _require_number(data, "allocated_memory_gib")
+            if "allocated_memory_gib" in data
+            else 0.0
+        )
         return cls(
             node_id=str(data["node_id"]),
             display_name=str(data["display_name"]),
@@ -193,8 +277,8 @@ class NodeCapabilities:
             runtimes={str(k): str(v) for k, v in data["runtimes"].items()},
             network=NetworkSpec.from_dict(data["network"]),
             policy=OwnerPolicy.from_dict(data["policy"]),
-            active_jobs=int(data.get("active_jobs", 0)),
-            allocated_memory_gib=float(data.get("allocated_memory_gib", 0.0)),
+            active_jobs=active,
+            allocated_memory_gib=alloc,
             hardware_facts={str(k): str(v) for k, v in data.get("hardware_facts", {}).items()},
             operator_estimates={
                 str(k): float(v) for k, v in data.get("operator_estimates", {}).items()
@@ -217,10 +301,16 @@ class WorkloadSpec:
     def __post_init__(self) -> None:
         if not self.job_id.strip():
             raise ValueError("job_id must be non-empty")
-        if self.min_memory_gib < 0:
-            raise ValueError("min_memory_gib must be >= 0")
-        if self.min_bandwidth_mbps is not None and self.min_bandwidth_mbps <= 0:
-            raise ValueError("min_bandwidth_mbps must be positive when set")
+        if self.workload_type not in _VALID_WORKLOAD_TYPES:
+            raise ValueError(f"Invalid workload_type: {self.workload_type!r}")
+        if self.data_handling not in _VALID_DATA_HANDLING:
+            raise ValueError(f"Invalid data_handling: {self.data_handling!r}")
+        if not math.isfinite(self.min_memory_gib) or self.min_memory_gib < 0:
+            raise ValueError("min_memory_gib must be finite and >= 0")
+        if self.min_bandwidth_mbps is not None and (
+            not math.isfinite(self.min_bandwidth_mbps) or self.min_bandwidth_mbps <= 0
+        ):
+            raise ValueError("min_bandwidth_mbps must be finite and positive when set")
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -237,17 +327,19 @@ class WorkloadSpec:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> WorkloadSpec:
-        bw = data.get("min_bandwidth_mbps")
+        bw = None
+        if data.get("min_bandwidth_mbps") is not None:
+            bw = _require_number(data, "min_bandwidth_mbps")
         return cls(
             job_id=str(data["job_id"]),
             workload_type=data["workload_type"],
             runtime=str(data["runtime"]),
-            min_memory_gib=float(data["min_memory_gib"]),
+            min_memory_gib=_require_number(data, "min_memory_gib"),
             required_trust_zone=str(data["required_trust_zone"]),
             data_handling=data["data_handling"],
             model_id=data.get("model_id"),
             model_license=data.get("model_license"),
-            min_bandwidth_mbps=float(bw) if bw is not None else None,
+            min_bandwidth_mbps=bw,
         )
 
 

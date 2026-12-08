@@ -68,7 +68,12 @@ def evaluate_admission(node: NodeCapabilities, workload: WorkloadSpec) -> Admiss
             )
         )
 
-    if workload.model_id is not None or workload.model_license is not None:
+    requires_model_license = (
+        workload.workload_type in ("inference", "distributed_finetune")
+        or workload.model_id is not None
+        or workload.model_license is not None
+    )
+    if requires_model_license:
         if (
             workload.model_license is None
             or workload.model_license not in policy.allowed_model_licenses
@@ -156,15 +161,16 @@ def evaluate_admission(node: NodeCapabilities, workload: WorkloadSpec) -> Admiss
     if workload.min_bandwidth_mbps is not None:
         actual_bw = node.network.bandwidth_mbps
         if actual_bw is None or actual_bw < workload.min_bandwidth_mbps:
+            actual_str = f"{actual_bw:.1f} Mbps" if actual_bw is not None else "unknown"
             reasons.append(
                 RejectionDetail(
                     code=RejectionCode.INSUFFICIENT_BANDWIDTH,
                     message=(
-                        f"Node '{node.node_id}' interconnect bandwidth ({actual_bw} Mbps) "
+                        f"Node '{node.node_id}' interconnect bandwidth ({actual_str}) "
                         f"is below required {workload.min_bandwidth_mbps:.1f} Mbps."
                     ),
                     required=f"{workload.min_bandwidth_mbps:.1f} Mbps",
-                    actual=f"{actual_bw:.1f} Mbps" if actual_bw is not None else "unknown",
+                    actual=actual_str,
                 )
             )
 
