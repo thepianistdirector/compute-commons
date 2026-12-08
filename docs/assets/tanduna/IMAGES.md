@@ -4,6 +4,7 @@ All images are illustrations of the intended product, not screenshots of working
 
 - **Tool:** OpenAI Codex CLI 0.172.0 built-in image generation (`image_gen`), run by GPT-6.2 Astra through the project owner's account pool, 2026-12-08.
 - **Post-processing:** only the cover was cropped and resized with `sips`; no image was drawn or edited with code.
+- **Tanduna copies:** each PNG has a JPEG copy (`sips`, quality 85, same size) listed in [`images.json`](images.json) for upload to Tanduna, because the four PNGs together exceed Tanduna's 8 MiB per-project image limit.
 - **License:** same as the repository (AGPL-3.0).
 
 ## `cover.png`
