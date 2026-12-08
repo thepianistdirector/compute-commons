@@ -1,6 +1,22 @@
 [
-  {"file": "cover.png", "altText": "Cover: lab machines of different kinds (laptops, a desktop, a GPU tower and a rack box) linked by thin lines into one shared pool overhead.", "cover": true},
-  {"file": "scene-reclaim.png", "altText": "Scene: an owner reclaims a laptop and its running task moves along a link to a neighbouring tower.", "cover": false},
-  {"file": "diagram-admission.png", "altText": "Diagram: one job checked against five machines; two accept, three refuse for memory, access and time reasons.", "cover": false},
-  {"file": "interface-pool.png", "altText": "Interface mock: pool dashboard with machine tiles, capacity bars and a job timeline.", "cover": false}
+  {
+    "file": "cover.jpg",
+    "altText": "Cover: lab machines of different kinds (laptops, a desktop, a GPU tower and a rack box) linked by thin lines into one shared pool overhead.",
+    "cover": true
+  },
+  {
+    "file": "scene-reclaim.jpg",
+    "altText": "Scene: an owner reclaims a laptop and its running task moves along a link to a neighbouring tower.",
+    "cover": false
+  },
+  {
+    "file": "diagram-admission.jpg",
+    "altText": "Diagram: one job checked against five machines; two accept, three refuse for memory, access and time reasons.",
+    "cover": false
+  },
+  {
+    "file": "interface-pool.jpg",
+    "altText": "Interface mock: pool dashboard with machine tiles, capacity bars and a job timeline.",
+    "cover": false
+  }
 ]
