@@ -1,3 +1,5 @@
+> Historical proposals. Use the [current task index](docs/quests.md) and published revisions for new work. The original project-plan.json and task-contracts.json belong to this archive.
+
 # Compute Commons: task contracts
 
 Twelve proposed work packages, with named waves and dependency order. None is completed by publishing this document. The linked Tanduna revision is the contribution authority; this repository records the maintainer's intended contract while Tanduna's structured requirement support is being updated.

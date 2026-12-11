@@ -1,8 +1,21 @@
-# Compute Commons — Progress
+# Compute Commons progress
 
-*Last updated: 2026-12-08*
+## December 11, 2026 · main at 00b8bbc
 
-## Current State
+[PR #13](https://github.com/thepianistdirector/compute-commons/pull/13) delivered CC-Q01. Its two sample nodes and three jobs support file-based admission. The baseline suite passed 20 tests. No worker, benchmark or queue has merged at this revision. The [tracker](https://github.com/thepianistdirector/compute-commons/issues/1) and initial issues record intent.
+
+The public project shows **0 of 40 complete**. CC-Q01 sits outside that denominator. All 40 read READY with no public claim at inspection. Check again before starting.
+
+- The foundation publication retains CC-Q02–05. Its planning base is 753972b. The next four main commits left product code unchanged.
+- The second-generation quarter publication has 36 active tasks pinned to 00b8bbc. The [index](docs/quests.md) includes 16 prerequisites missing from structured links across 15 tasks. CC-Q74 and CC-Q75 both require merged CC-Q05. Only 02, 03, 04, 65 and 80 have no outstanding written dependencies.
+- The retired publication contains 53 cancellations. CC-Q42, 46, 47 and 59 have replacement IDs under the same short names. Use the [task ID map](tanduna/quests.json). CC-Q07 remains an older proposal overlapping 72 and 78. CC-Q06, 08, 09 and 10 now have quarter contracts.
+- Reuse work from [the closed benchmark draft](https://github.com/thepianistdirector/compute-commons/pull/14) and [the registry branch](https://github.com/thepianistdirector/compute-commons/tree/task/T4-w2-control-plane) only after checking the live scope.
+
+## Historical notes from December 8
+
+The original plan below predates the replacement publication. Use the current index above for new work.
+
+### December 8 snapshot
 
 - **Milestone:** W1 in progress. W1-T1 (`CC-Q01`) is merged: executable capability contract, fail-closed loaders, admission evaluator, reference fixtures and `compute-commons check-fit` CLI ([#13](https://github.com/thepianistdirector/compute-commons/pull/13), `a2825e0`).
 - **Maintainer work (2026-12-08):** the owner's depth rule replaced 'one crucial task': a readable 3-month, 12-month, 3-year and 5-year roadmap and the whole quarter published as quests; maintainers then stop and let contributors pick quests. Unreviewed starting points stay on branches `task/T3-w1-baseline-benchmark` (closed PR #14, quest `CC-Q03`) and `task/T4-w2-control-plane` (quest `CC-Q04`).

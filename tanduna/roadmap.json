@@ -1,38 +1,28 @@
 {
-  "vision": "Every research group, university lab and small team runs its AI work on the computers it already owns. The Macs, Linux workstations and GPU boxes that used to sit idle on separate desks form one trusted pool. That pool serves the team's models, runs its evaluation batches and fine-tunes its own models, while sensitive data stays in the building. Each machine's owner stays in charge and can take it back at any moment. Labs lend each other spare capacity overnight under signed agreements, and institutions run a shared commons of research computing together. Every number is honest: the pool says plainly when one machine would have been faster, and energy and cost are always labeled as estimates. Nobody needs a cloud account or a credit card to do serious work with open models.",
+  "vision": "A lab can lend an idle machine, take it back and explain every turn in the queue. Two teams should be able to read the same receipt and agree on what ran, what had to restart and how much capacity each attempt reserved.",
   "horizons": [
     {
       "label": "5 years",
-      "summary": "By 2031 Compute Commons is public-interest infrastructure: universities, hospitals, schools and open-science groups run a commons of research computing together. Thousands of owned machines across institutions form one trusted fabric. Data provably stays inside its trust zone, institutions train and adapt open models jointly over ordinary networks, and members govern the commons and publish its capacity, energy and results openly.",
+      "summary": "By 2031, institutions govern a commons of thousands of machines together.",
       "goals": [
-        "Any student or researcher at a member institution runs serious open-model experiments on community-owned hardware without a credit card.",
-        "Institutions train and adapt open models jointly across sites over ordinary networks, without renting a data centre.",
-        "Sensitive data provably never leaves its trust zone, and an independent audit confirms it every year.",
-        "The commons is governed by its member institutions and publishes its capacity, energy use and results openly.",
-        "Thousands of machines across dozens of institutions work as one fabric with reconciled accounting."
+        "Reconcile capacity reports across dozens of institutions and publish disagreements.",
+        "Require an independent annual review of trust boundaries before expanding shared access."
       ]
     },
     {
       "label": "3 years",
-      "summary": "By the end of 2029 Compute Commons is the usual way a lab or small team runs its everyday AI work. A 30-person lab serves its chat and embedding models, runs its evaluations and does its weekly fine-tuning on machines it already owns, with data that stays in the building. Hundreds of lab pools form regional federations that lend each other idle capacity overnight.",
+      "summary": "By 2029, a 30-person lab can run a week of inference, evaluations and fine-tuning on its own equipment.",
       "goals": [
-        "A typical 30-person lab runs its daily inference, evaluation batches and weekly fine-tuning entirely on its own machines.",
-        "Hundreds of lab pools lend each other overnight capacity in regional federations under signed, auditable agreements.",
-        "Every common Mac and GPU model has a community-certified hardware profile.",
-        "Each job shows where it ran and what it used, and the energy and cost estimates are labeled as estimates.",
-        "For routine workloads, a lab's cloud AI bill becomes an exception rather than a fixed cost."
+        "Reconstruct a week from receipts, including outages, declined requests and idle time.",
+        "Test overnight lending across regional pools with signed agreements and revocation drills."
       ]
     },
     {
       "label": "12 months",
-      "summary": "By December 2027 a lab with 10 to 50 mixed machines installs a pool in under 10 minutes. The pool survives a crash without losing or duplicating work and keeps sensitive data on approved machines. Labs fine-tune open models across Macs and Linux GPUs together and lend spare capacity to a partner lab. Real-lab pilots publish where the pool beat single machines and the cloud, and where it did not.",
+      "summary": "By December 2027, a lab can explain every retry in a mixed pool and reconcile an overnight loan with a partner.",
       "goals": [
-        "A 10-50 machine pool installs from packaged installers in under 10 minutes.",
-        "A machine can disappear mid-job without losing work or silently running it twice.",
-        "Sensitive datasets stay on approved machines, and retries cannot move them elsewhere.",
-        "A lab fine-tunes an open model (LoRA, low-bandwidth synchronised training) across Macs and Linux GPUs together.",
-        "Two labs lend each other overnight capacity under signed agreements with accounting both sides reconcile.",
-        "Multi-week pilots in real labs publish audited results, negative ones included."
+        "Target 10–50 machines and setup under ten minutes. Time fresh installs and report failed attempts.",
+        "Compare one machine with the same workload on the pool, including queue time, failed attempts and slowdowns."
       ]
     }
   ],
@@ -40,52 +30,42 @@
     {
       "label": "Q1 · Dec 2026–Feb 2027",
       "status": "now",
-      "theme": "A two-machine pool you can install",
-      "summary": "Today you can only check on paper whether a job fits a machine. By March 1 a lab installs the 0.2 release and joins a Mac and a Linux GPU box into one pool. It runs and cancels real inference and batch jobs, and owners take their machine back at once or automatically. A published benchmark from real hardware says honestly whether pooling helped. The quarter is planned as six two-week waves.",
+      "theme": "Two teams, one surviving node",
+      "summary": "By March 1 a newcomer should be able to install 0.2 in 30 minutes and see who gets the next slot when a machine leaves.",
       "goals": [
-        "Machines describe their real memory, chip and runtimes with one command, and every refusal is explained in plain words.",
-        "Owners set when, what and how much their machine shares, without editing files.",
-        "Two machines join one pool with operator-issued tokens, and every decision is written to a tamper-evident log.",
-        "Users submit, watch and cancel jobs served by Ollama, llama.cpp, MLX or vLLM.",
-        "The first real-hardware benchmark is published, slowdowns included, and a two-machine test runs in CI on every change.",
-        "A 0.2 release that someone outside the project installs and runs from a 30-minute guide."
+        "Join two approved nodes, reject an incompatible request, then run and cancel inference and a bounded batch. Start with stand-ins. Require separate owner-approved hardware evidence for the physical milestone.",
+        "With equal weights and 100 queued A jobs, start all five B jobs before A’s 20th start. At 2 to 1, stay within five percentage points over 300 starts with both queues backlogged.",
+        "Across 20 seeded losses, accept at most one result per job. Reconcile every attempt, including loss and cancellation."
       ]
     },
     {
       "label": "Q2 · Mar–May 2027",
       "status": "next",
-      "theme": "A pool that survives real life",
-      "summary": "By the end of May a lab of 10 or more machines can lose a machine mid-job without losing work or running it twice. It keeps sensitive datasets on approved machines that retries cannot escape, reads a ledger of what each job really used, and runs the pool from a health console with drain, upgrade rollback and backups.",
+      "theme": "An operator can explain a bad night",
+      "summary": "By May two pilot labs should be able to restore a ten-node queue and trace a failed job without losing its history.",
       "goals": [
-        "Leases and idempotent retries: a crashed machine never causes lost or duplicated work.",
-        "Trust zones keep sensitive data on approved machines through every retry and reschedule.",
-        "A metering ledger reconciles finished, failed and cancelled jobs, with measurements kept apart from estimates.",
-        "A health console with graceful drain, upgrade rollback and state backup and restore.",
-        "Pools of 10 or more machines run in at least two real labs."
+        "Restore a backup after an interrupted save. Compare every reservation, terminal state and usage total against the pre-crash log.",
+        "Replay 50 forced reschedules with a restricted dataset. Permit zero placements outside its zone, including when no trusted node remains."
       ]
     },
     {
       "label": "Q3 · Jun–Aug 2027",
       "status": "later",
-      "theme": "Fine-tuning across mixed machines",
-      "summary": "By the end of August a lab fine-tunes an open model across its Linux GPUs and Apple Silicon Macs together, with checkpoints it can verify and resume. A shared conformance suite certifies new hardware and runtimes, and large models are served across machines wherever measurements show it pays off.",
+      "theme": "A training run can survive a handoff",
+      "summary": "By August a lab should be able to resume a verified adapter training checkpoint on mixed machines.",
       "goals": [
-        "Coordinated LoRA and low-bandwidth synchronised fine-tuning across Macs and Linux GPUs.",
-        "Verified checkpoints that resume after a machine leaves.",
-        "A runtime and hardware conformance suite, plus community-contributed profiles.",
-        "Multi-machine serving of 70B-class models, enabled only where benchmarks show a gain."
+        "Reject a corrupted checkpoint. Compare ten toy rounds with a single worker on the same steps and data, targeting final loss within 5%.",
+        "Trial a 70B-class split only after a memory plan fits. Record time to first token, completion latency and failures against a feasible reference. Report when there is no valid baseline."
       ]
     },
     {
       "label": "Q4 · Sep–Nov 2027",
       "status": "later",
-      "theme": "Labs sharing with labs",
-      "summary": "By the end of November two labs lend each other overnight capacity under signed agreements, with accounting both sides reconcile. A 10 to 50 machine pool installs in under 10 minutes from packaged installers. Multi-week pilots in real labs publish an audited report of where the pool beat single machines and the cloud, and where it did not.",
+      "theme": "Two labs can settle the same ledger",
+      "summary": "By November partners should be able to lend a signed overnight window and revoke it before morning.",
       "goals": [
-        "Signed job handoff between two lab pools, with safe rejection and reconciled accounting.",
-        "Packaged installers bring up a 10-50 machine pool in under 10 minutes.",
-        "Runbooks for key ownership and trust boundaries, verified by an independent operator.",
-        "Audited multi-week pilot reports that include negative results."
+        "Reconcile accepted, refused, cancelled and retried attempts across both ledgers with zero unexplained differences over a multi-week pilot.",
+        "Have an independent operator time a fresh install, revoke access mid-run and show that no new placement follows revocation."
       ]
     }
   ]

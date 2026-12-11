@@ -2,338 +2,293 @@
   "schemaVersion": 1,
   "project": "compute-commons",
   "quarter": "Q1 · Dec 2026–Feb 2027",
-  "note": "Target 6-wave grouping for a Tanduna re-plan. CC-Q11 to CC-Q63 are already published in these waves (tpub_2af34427…); CC-Q02 to CC-Q05 are still in the earlier wave-1 plan (tpub_9890b366…) and move into the waves below when re-plan ships. No quest appears twice.",
+  "note": "Six demo dates across eight active publication waves. The task IDs and wave IDs retain their original publications. Read prerequisites in quests.json before starting.",
   "waves": [
     {
-      "name": "Wave 1 · Dec 8–21: machines describe themselves honestly",
+      "name": "Can either machine take this job?",
       "start": "2026-12-08",
       "end": "2026-12-21",
-      "outcome": "A Mac or Linux box reports its real memory, chip and AI runtimes, and every refusal reason is explained in plain words.",
+      "outcome": "Check four contrasting profiles, explain a refusal and compare the same synthetic work with and without queue delay.",
       "quests": [
         {
           "quest": "CC-Q02",
           "taskId": "tsk_e75adf4be3d3cbea8b1f5575ce370afb",
-          "publishedIn": "tpub_9890b3667bfe1dd8f7074c348e3ec49b"
+          "publishedIn": "tpub_9890b3667bfe1dd8f7074c348e3ec49b",
+          "waveId": "wave_55851b1681187931b88e311765c199df"
         },
         {
           "quest": "CC-Q03",
           "taskId": "tsk_5c10e50caaf33433fac36052cb923bee",
-          "publishedIn": "tpub_9890b3667bfe1dd8f7074c348e3ec49b"
+          "publishedIn": "tpub_9890b3667bfe1dd8f7074c348e3ec49b",
+          "waveId": "wave_55851b1681187931b88e311765c199df"
         },
         {
-          "quest": "CC-Q11",
-          "taskId": "tsk_081e1bb52e3a04906066e21fd4972289",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q12",
-          "taskId": "tsk_58de6a17489c646f73605a98b7b40aa8",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q13",
-          "taskId": "tsk_46c6852b62e6b78a5b67893c1f803134",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q14",
-          "taskId": "tsk_7c49a6b293e91661525bec02ada428c9",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q15",
-          "taskId": "tsk_31cb1ac5d1241015aa7085b9fc60ea16",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q16",
-          "taskId": "tsk_d27c566da19c105bde4e3976b4c47cc6",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q48",
-          "taskId": "tsk_d85ff35ca6697b561708c93892aaec7f",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q49",
-          "taskId": "tsk_549a5e68c4b7ee570ac01b9e27fffd45",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q65",
+          "taskId": "tsk_2d986ce4efb00800b066baa37bbd678b",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_5944850a985593d31db1e339cb3d74a5"
         }
       ]
     },
     {
-      "name": "Wave 2 · Dec 22–Jan 4: owners set the rules for their machine",
+      "name": "Who controls the last slot?",
       "start": "2026-12-22",
       "end": "2027-01-04",
-      "outcome": "One command writes a machine's description, and its owner decides when, what and how much it shares, without editing JSON.",
+      "outcome": "Race two requests for one slot, enforce an overnight window and find an edited audit line. Cancel a bounded test job.",
       "quests": [
         {
           "quest": "CC-Q04",
           "taskId": "tsk_d88a4b7216ab8f508fef939f76a24048",
-          "publishedIn": "tpub_9890b3667bfe1dd8f7074c348e3ec49b"
+          "publishedIn": "tpub_9890b3667bfe1dd8f7074c348e3ec49b",
+          "waveId": "wave_d8b7a16ef4531641e8a9ca96d8c2e918"
         },
-        {
-          "quest": "CC-Q17",
-          "taskId": "tsk_4aa2fe9c474e6a44f590d6bfa6f45719",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q18",
-          "taskId": "tsk_ef6183939fe304c97dd8e577793eebfe",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q19",
-          "taskId": "tsk_bb11e37c1b059c860eb6a486a3e94fba",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q20",
-          "taskId": "tsk_ce230a31780044adf731387b7de5e7bb",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q21",
-          "taskId": "tsk_b8540100c801651734474865fa5fb67b",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q24",
-          "taskId": "tsk_b1266d19f361a3738acef71c7edb0d19",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q25",
-          "taskId": "tsk_aa5890997e648b0ae4d5264fb08fdb14",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q37",
-          "taskId": "tsk_394a58c25505c315977242e68ca2dd76",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q50",
-          "taskId": "tsk_4b890bfd1fdff5dd70a7b3cee714f96d",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q51",
-          "taskId": "tsk_0462ef5277ffb4c924728b1f640e206b",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        }
-      ]
-    },
-    {
-      "name": "Wave 3 · Jan 5–18: two machines become one pool",
-      "start": "2027-01-05",
-      "end": "2027-01-18",
-      "outcome": "Two owned machines join one pool with operator-issued tokens, anyone can see what the pool has, and every decision is logged.",
-      "quests": [
         {
           "quest": "CC-Q05",
           "taskId": "tsk_4c9fe7e0b882a9eb7d79d33028762303",
-          "publishedIn": "tpub_9890b3667bfe1dd8f7074c348e3ec49b"
+          "publishedIn": "tpub_9890b3667bfe1dd8f7074c348e3ec49b",
+          "waveId": "wave_d8b7a16ef4531641e8a9ca96d8c2e918"
         },
         {
-          "quest": "CC-Q22",
-          "taskId": "tsk_202d4a038d6bd1bb3eaa5bd5522d61f8",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q64",
+          "taskId": "tsk_4a461ed740270135547736cacb365b70",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_ed70c84d649fcddf54a29bf107cec223"
         },
         {
-          "quest": "CC-Q23",
-          "taskId": "tsk_19dd9fc18618b079711fcc239a8594f2",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q66",
+          "taskId": "tsk_edf1fa779ecd6221653a7eaed42214ac",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_ed70c84d649fcddf54a29bf107cec223"
         },
         {
-          "quest": "CC-Q30",
-          "taskId": "tsk_d6bb1571c0c7d2c9bd339dd2a13f78aa",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q68",
+          "taskId": "tsk_8f6d5443cbcefb3bb9d52bac6125c65e",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_ed70c84d649fcddf54a29bf107cec223"
         },
         {
-          "quest": "CC-Q31",
-          "taskId": "tsk_65eee084843adcdf528b3e2e7b9fc9cb",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q67",
+          "taskId": "tsk_68e6a1c7cbe6f8db5a16cdf9a5f71f65",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_ed70c84d649fcddf54a29bf107cec223"
         },
         {
-          "quest": "CC-Q33",
-          "taskId": "tsk_aa77e0134bf872aaf1dadc1ebae94d22",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q35",
-          "taskId": "tsk_984aac715ad9741ca2effa29e3196a5d",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q39",
-          "taskId": "tsk_44d5da32dd5d3c70fba5bf52cec78d6b",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q52",
-          "taskId": "tsk_359bb4c0dc312a881e234d1a61d7b943",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q53",
-          "taskId": "tsk_deeef4255222c1f3aa8eea8cf1ee4317",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q54",
-          "taskId": "tsk_62d29b981d53a102cca4825bcb867d07",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q72",
+          "taskId": "tsk_b2a92506884ddf7176f4b3c0effd9482",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_ed70c84d649fcddf54a29bf107cec223"
         }
       ]
     },
     {
-      "name": "Wave 4 · Jan 19–Feb 1: run and cancel real AI jobs",
+      "name": "Can the lab trust the queue after a restart?",
+      "start": "2027-01-05",
+      "end": "2027-01-18",
+      "outcome": "Join two test nodes, let one heartbeat lapse, restart the controller and compare the recovered reservations with the log.",
+      "quests": [
+        {
+          "quest": "CC-Q69",
+          "taskId": "tsk_150a413e585fe3b1c06f868832ea86bc",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_4d42defdcdb034ac21aae835d475e9c8"
+        },
+        {
+          "quest": "CC-Q70",
+          "taskId": "tsk_a2e9334ba3bf962446447088d4e586b2",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_4d42defdcdb034ac21aae835d475e9c8"
+        },
+        {
+          "quest": "CC-Q71",
+          "taskId": "tsk_814e0d609d00034f286b9b96773697a1",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_4d42defdcdb034ac21aae835d475e9c8"
+        },
+        {
+          "quest": "CC-Q74",
+          "taskId": "tsk_2a4a64e3dc5a638af733403f6c2c7b62",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_4d42defdcdb034ac21aae835d475e9c8"
+        },
+        {
+          "quest": "CC-Q85",
+          "taskId": "tsk_7cd69bd8f99d4e10c3f7abab3a1decb7",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_4d42defdcdb034ac21aae835d475e9c8"
+        }
+      ]
+    },
+    {
+      "name": "What happens to a job when a node disappears?",
       "start": "2027-01-19",
       "end": "2027-02-01",
-      "outcome": "A user submits, watches and cancels inference and batch jobs from the command line, served by Ollama, llama.cpp, MLX or vLLM.",
+      "outcome": "Cancel a stream, reclaim a node and retry only eligible work. Reconcile both attempts and reject a late result.",
       "quests": [
         {
-          "quest": "CC-Q26",
-          "taskId": "tsk_df75e0552e152b63013421be0ce15f44",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q75",
+          "taskId": "tsk_e83a91dcff11768835c1f553a721ced2",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_0c4077918748613ad0d644fb7662b4bc"
         },
         {
-          "quest": "CC-Q27",
-          "taskId": "tsk_4e1a92d053d50b71f5d42a8eba04b0fc",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q76",
+          "taskId": "tsk_060b0cc7d3f1e6e3c5bfbd87f0fbb389",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_0c4077918748613ad0d644fb7662b4bc"
         },
         {
-          "quest": "CC-Q28",
-          "taskId": "tsk_6272266bab08502012a58432e82e28b7",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q77",
+          "taskId": "tsk_3997ebe5c3fb5698f734139f6ece7534",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_0c4077918748613ad0d644fb7662b4bc"
         },
         {
-          "quest": "CC-Q29",
-          "taskId": "tsk_2d8eef628c447693f15f0d3db4f5429f",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q78",
+          "taskId": "tsk_d0759f9b3b4652ca704b9924a92da86a",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_0c4077918748613ad0d644fb7662b4bc"
         },
         {
-          "quest": "CC-Q32",
-          "taskId": "tsk_c9be774e2f823de7fd88cdee5462baae",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q73",
+          "taskId": "tsk_09d2db84bbe8960277693011d6a30113",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_0c4077918748613ad0d644fb7662b4bc"
         },
         {
-          "quest": "CC-Q36",
-          "taskId": "tsk_743fa56c3e36fbafee69641dcedc61c7",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q06",
+          "taskId": "tsk_bb73304ccdf935fd216e83e79dad276c",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_0c4077918748613ad0d644fb7662b4bc"
         },
         {
-          "quest": "CC-Q38",
-          "taskId": "tsk_1e39ae7581053c2da5ff61c81c019429",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q55",
-          "taskId": "tsk_3ca4edd957284521629ab0e614a08166",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q56",
-          "taskId": "tsk_b6eb44cb40e433cea17bc614d69e861e",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q09",
+          "taskId": "tsk_d9f459aceea06033db538ddda5e8049b",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_0c4077918748613ad0d644fb7662b4bc"
         }
       ]
     },
     {
-      "name": "Wave 5 · Feb 2–15: owners stay in charge and numbers stay honest",
+      "name": "Does the second team get a turn?",
       "start": "2027-02-02",
       "end": "2027-02-15",
-      "outcome": "Machines step back on their own when their owner needs them, and the pool's speed and usage are measured on real hardware and checked in CI.",
+      "outcome": "Run the two-team trace, force a retry inside the same trust zone and compare identical batches against one node.",
       "quests": [
         {
-          "quest": "CC-Q34",
-          "taskId": "tsk_32c7f73c4d03e421c0a6c447c774fd83",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q08",
+          "taskId": "tsk_060779817f07fe01224d0e29d032ad28",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_90fefd262ca0b8b696171708f88df5d2"
         },
         {
-          "quest": "CC-Q40",
-          "taskId": "tsk_47a21d3f39c394071783ff59eb0be33e",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q87",
+          "taskId": "tsk_3cb860b30d8b6541ace21965239b9eac",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_90fefd262ca0b8b696171708f88df5d2"
         },
         {
-          "quest": "CC-Q41",
-          "taskId": "tsk_b00efb7ddeeead2482757bba4b9a498c",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q86",
+          "taskId": "tsk_a538981a3eccf72b18b0104de79f5132",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_90fefd262ca0b8b696171708f88df5d2"
+        },
+        {
+          "quest": "CC-Q88",
+          "taskId": "tsk_d10552fe5d435957578e48d3eb83d82b",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_90fefd262ca0b8b696171708f88df5d2"
         },
         {
           "quest": "CC-Q42",
-          "taskId": "tsk_bdb7d023aa9aeffef396ee49b4c325f7",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "taskId": "tsk_c3c7251cb2d0aa4158312a38ed9dcb97",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_90fefd262ca0b8b696171708f88df5d2"
         },
         {
-          "quest": "CC-Q57",
-          "taskId": "tsk_725c7a9fe3f922ed7193b63c2918781a",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q58",
-          "taskId": "tsk_a6c4fc34565efdb3bf2d38e3c7f2bc3a",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q79",
+          "taskId": "tsk_ee1aac45a56e60282ca9b23fe9e13d5a",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_90fefd262ca0b8b696171708f88df5d2"
         },
         {
           "quest": "CC-Q59",
-          "taskId": "tsk_58096ff7016ec403d60e00d78a5385d3",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "taskId": "tsk_3482e1548c80c1b4ac4c67068045efe8",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_90fefd262ca0b8b696171708f88df5d2"
         },
         {
-          "quest": "CC-Q63",
-          "taskId": "tsk_30b813afabc434bb2bec14dcf8636c1e",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q83",
+          "taskId": "tsk_ab9d14f318fe447b83a9135226fec58e",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_90fefd262ca0b8b696171708f88df5d2"
         }
       ]
     },
     {
-      "name": "Wave 6 · Feb 16–Mar 1: a release strangers can install",
+      "name": "Can another lab reproduce the run?",
       "start": "2027-02-16",
       "end": "2027-03-01",
-      "outcome": "Someone outside the project installs the 0.2 release and runs a two-machine pool from the guide in under 30 minutes.",
+      "outcome": "Install a clean package, finish the guided demo and explain a failure from help alone. Gate advanced experiments separately.",
       "quests": [
         {
-          "quest": "CC-Q43",
-          "taskId": "tsk_6f8b5a57b25215addc18fe8a05dc00ff",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q44",
-          "taskId": "tsk_6c1ebda064b76c4ea9513865fb578953",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
-        },
-        {
-          "quest": "CC-Q45",
-          "taskId": "tsk_7ef4478f7d8a83588b4540020ae019ac",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q80",
+          "taskId": "tsk_95bceaf145d082c274edb4cc7ae2a076",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_a09772885f2b933b589a6a41137341c6"
         },
         {
           "quest": "CC-Q46",
-          "taskId": "tsk_c6ac79d6829d18968946dbed5928dc77",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "taskId": "tsk_6abebea630c97ebaecd64c7e93f18718",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_a09772885f2b933b589a6a41137341c6"
         },
         {
           "quest": "CC-Q47",
-          "taskId": "tsk_aea909b88f00ea4f41164119523fe9cd",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "taskId": "tsk_19803e2b83412a45f72742458ae162c0",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_a09772885f2b933b589a6a41137341c6"
         },
         {
-          "quest": "CC-Q60",
-          "taskId": "tsk_043441f057f46164ad59ca69f4dcaf9b",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q81",
+          "taskId": "tsk_57c52b26cc2b614d88b030b8e8b1e903",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_a09772885f2b933b589a6a41137341c6"
         },
         {
-          "quest": "CC-Q61",
-          "taskId": "tsk_1f4af9132f3d0c6e21d98047c6459735",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q89",
+          "taskId": "tsk_29a26ac28acc6f2cb76ce9cf4a03ebba",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_a09772885f2b933b589a6a41137341c6"
         },
         {
-          "quest": "CC-Q62",
-          "taskId": "tsk_947f52b8558fbd1cf2d6f329bdff9618",
-          "publishedIn": "tpub_2af34427ca52a30099640eb6b6c273bd"
+          "quest": "CC-Q90",
+          "taskId": "tsk_cc551bdb058c4cdde30f96ddd0b692ff",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_a09772885f2b933b589a6a41137341c6"
+        },
+        {
+          "quest": "CC-Q82",
+          "taskId": "tsk_405568dcda2661bdd1efb9b90c2d4d42",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_a09772885f2b933b589a6a41137341c6"
+        },
+        {
+          "quest": "CC-Q84",
+          "taskId": "tsk_a1e203b990a4a823cb267ff750933163",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_a09772885f2b933b589a6a41137341c6"
+        },
+        {
+          "quest": "CC-Q10",
+          "taskId": "tsk_57d3f7700313273179fea2d854a9d0b5",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_a09772885f2b933b589a6a41137341c6"
+        },
+        {
+          "quest": "CC-Q91",
+          "taskId": "tsk_ad5b52655eeecf573d9172f824b3ee33",
+          "publishedIn": "tpub_f237a58453a4d294eaa5e16f99f0e068",
+          "waveId": "wave_a09772885f2b933b589a6a41137341c6"
         }
       ]
     }
