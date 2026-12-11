@@ -20,3 +20,7 @@ python3 scripts/validate_repo.py
 ```
 
 A local build is useful before the workflow reaches main. Record the missing dispatch separately. Repeat independent review and CI after any change.
+
+## Separate release decisions
+
+The maintainer proposes a version bump and moves reviewed Unreleased items under the dated version in a separate PR. The reviewer repeats the wheel smoke test and verifies the changelog before any tag decision. An independently authorized maintainer can later tag the verified SHA. A `v*` tag repeats the build and artifact checks only. A release announcement and any manual PyPI publication require their own authorization and a recorded artifact digest. Neither is part of this rehearsal.

@@ -12,7 +12,8 @@ PR = re.compile(
 
 
 def check(text):
-    assert re.search(r"^## 0\.2\b", text, re.MULTILINE)
+    assert "## [Unreleased]" in text
+    assert re.search(r"^### 0\.2\b", text, re.MULTILINE)
     entries = [line for line in text.splitlines() if line.startswith("- ")]
     assert entries
     for line in entries:
@@ -28,4 +29,4 @@ def test_changelog_and_checklist():
 
 def test_unlinked_change_fails():
     with pytest.raises(AssertionError):
-        check("## 0.2 (unreleased)\n- No evidence")
+        check("## [Unreleased]\n### 0.2 (unreleased)\n- No evidence")
