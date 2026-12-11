@@ -1,0 +1,8 @@
+{
+  "job_id": "lab-batch",
+  "workload_type": "batch",
+  "runtime": "python-batch",
+  "min_memory_gib": 6,
+  "required_trust_zone": "lab-lan",
+  "data_handling": "no_persist"
+}

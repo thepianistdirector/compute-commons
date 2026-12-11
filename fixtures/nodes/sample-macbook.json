@@ -1,0 +1,46 @@
+{
+  "node_id": "sample-macbook",
+  "display_name": "Simulated macbook",
+  "owner": "example-lab",
+  "os": "macos-15",
+  "accelerator": "apple-m2-pro",
+  "memory": {
+    "total_gib": 16,
+    "available_gib": 10,
+    "kind": "unified",
+    "provenance": "estimated"
+  },
+  "runtimes": {
+    "python-batch": "3.12",
+    "ollama": "0.5.4"
+  },
+  "network": {
+    "trust_zones": [
+      "lab-lan"
+    ],
+    "interconnect": "lan",
+    "provenance": "estimated"
+  },
+  "policy": {
+    "accepting_jobs": true,
+    "allowed_workload_types": [
+      "batch",
+      "inference"
+    ],
+    "allowed_model_licenses": [
+      "mit"
+    ],
+    "max_concurrent_jobs": 1,
+    "data_handling_modes": [
+      "no_persist",
+      "ephemeral_local"
+    ]
+  },
+  "hardware_facts": {
+    "source": "synthetic profile",
+    "chip": "Apple M2 Pro"
+  },
+  "operator_estimates": {
+    "usd_per_kwh": 0.15
+  }
+}
