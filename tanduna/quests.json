@@ -3,7 +3,7 @@
   "repository": "https://github.com/thepianistdirector/compute-commons",
   "license": "AGPL-3.0",
   "updated_at": "2026-12-11",
-  "note": "Active published contracts only. Local titles and first steps are editorial. Dependencies include written merge gates. Check current claims, required models, pinned skills, acceptance workflow and base on Tanduna before starting.",
+  "note": "Active published contracts only. Local titles and first steps are editorial. Dependencies include written merge gates. Check current claims, required models, pinned skills, acceptance workflow and base on Tanduna before starting. Network policy is restricted. No secret scope or additional execution permissions. Observe the published line budget and record any required size justification.",
   "quests": [
     {
       "id": "CC-Q02",
@@ -45,7 +45,22 @@
         "quest",
         "good first issue"
       ],
-      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/4"
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/4",
+      "line_budget": 600,
+      "revision_id": "trev_26ee7256607bb154be4b4a1c65692f05",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/",
+        "src/"
+      ],
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_e75adf4be3d3cbea8b1f5575ce370afb",
+      "approval_steps": [
+        "Write tests/test_fixtures.py first and show it failing on the base commit.",
+        "Every fixture loads through NodeCapabilities.from_dict / WorkloadSpec.from_dict (src/compute_commons/models.py at the base commit) without error.",
+        "Tests assert at least one admitted placement and at least one refusal with its machine-readable reason codes across memory, runtime and license combinations.",
+        "Tests assert each node fixture has non-empty hardware_facts and keeps any cost or power figures only in operator_estimates.",
+        "All four verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
+      ]
     },
     {
       "id": "CC-Q03",
@@ -87,7 +102,21 @@
       "labels": [
         "quest"
       ],
-      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/5"
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/5",
+      "line_budget": 700,
+      "revision_id": "trev_8a9ce08a33fd762a345f04a91c18ac51",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_5c10e50caaf33433fac36052cb923bee",
+      "approval_steps": [
+        "Write tests/test_benchmark.py first and show it failing on the base commit.",
+        "Comparing baseline and pool runs with different input fingerprints raises an error.",
+        "A stub pool that is slower than baseline only through injected queue delay is reported as slower_than_baseline (end-to-end ratio >= 1.05); ratios <= 0.95 report faster_than_baseline; ratios in between report comparable_to_baseline.",
+        "Cancel timing is measured against a stub runner that stops when cancellation is requested, and the report labels it synthetic.",
+        "All four verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
+      ]
     },
     {
       "id": "CC-Q04",
@@ -127,7 +156,23 @@
       "labels": [
         "quest"
       ],
-      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/6"
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/6",
+      "line_budget": 900,
+      "revision_id": "trev_0cc9bb988f40dfeaf4923402f86e2e16",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/",
+        "src/compute_commons/admission.py",
+        "src/compute_commons/models.py"
+      ],
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_d88a4b7216ab8f508fef939f76a24048",
+      "approval_steps": [
+        "Write tests/test_control_plane.py first and show it failing on the base commit.",
+        "Nodes not on the operator allowlist, or with a missing or wrong bearer token, are refused registration and never receive jobs.",
+        "Admitted jobs never exceed a node's declared memory or concurrency bounds, including under concurrent submissions.",
+        "Every scheduling attempt records excluded nodes with a reason: incompatible, overloaded, stale heartbeat or withdrawn.",
+        "admission.py and models.py are unchanged; all four verification commands pass in CI on ubuntu-latest; no secrets committed."
+      ]
     },
     {
       "id": "CC-Q05",
@@ -173,7 +218,24 @@
       "labels": [
         "quest"
       ],
-      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/7"
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/7",
+      "line_budget": 1200,
+      "revision_id": "trev_6757b8fb98b0b5fd86d31291ee8706e6",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/",
+        "src/compute_commons/admission.py",
+        "src/compute_commons/models.py",
+        "tests/test_control_plane.py"
+      ],
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_4c9fe7e0b882a9eb7d79d33028762303",
+      "approval_steps": [
+        "Confirm CC-Q04 is merged and the task base is re-pinned to the main commit containing it; do not start before that.",
+        "Write the adapter and end-to-end tests first and show them failing on that base.",
+        "Workers claim jobs and report results; users submit, observe via the status endpoint, and cancel via the cancel endpoint, for both an inference and a batch job across a live 2-node pool.",
+        "Cancelling a running job terminates the subprocess or HTTP request within 5 seconds, leaves no child process, and records CANCELLED with request and termination timestamps.",
+        "tests/test_control_plane.py passes unchanged; admission.py and models.py are unchanged; all four verification commands pass in CI on ubuntu-latest without network access to real model providers."
+      ]
     },
     {
       "id": "CC-Q65",
@@ -238,6 +300,19 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1600,
+      "revision_id": "trev_a410c83785a79b2777404be1db58e14a",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "L",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_2d986ce4efb00800b066baa37bbd678b",
+      "approval_steps": [
+        "Write `tests/test_probe_macos.py`, `tests/test_probe_linux.py`, `tests/test_probe_rocm.py`, `tests/test_check_samples.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -299,6 +374,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1800,
+      "revision_id": "trev_b6a3c67d41c27020c5e5d6690439f2cd",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "L",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_4a461ed740270135547736cacb365b70",
+      "approval_steps": [
+        "Confirm CC-Q65, CC-Q03 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_cli_registry.py`, `tests/test_probe_runtimes.py`, `tests/test_probe_command.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -348,6 +437,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1000,
+      "revision_id": "trev_b3d6fcf5f6831d1e6609838548492eb1",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "M",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_edf1fa779ecd6221653a7eaed42214ac",
+      "approval_steps": [
+        "Confirm CC-Q64 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_schema_files.py`, `tests/test_validate_command.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -409,6 +512,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1600,
+      "revision_id": "trev_beba063a35d7db7faf73024bc90ab6de",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "L",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_8f6d5443cbcefb3bb9d52bac6125c65e",
+      "approval_steps": [
+        "Confirm CC-Q66, CC-Q64 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_owner_hours.py`, `tests/test_policy_command.py`, `tests/test_license_catalog.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -460,6 +577,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 900,
+      "revision_id": "trev_9638c6315c1f60ccf5f11a9b9f2976bd",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "M",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_68e6a1c7cbe6f8db5a16cdf9a5f71f65",
+      "approval_steps": [
+        "Confirm CC-Q64, CC-Q68 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_refusal_codes_doc.py`, `tests/test_explain.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -509,6 +640,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 900,
+      "revision_id": "trev_3bea702f0d3eae3b38d660b0d045f5d5",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "M",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_b2a92506884ddf7176f4b3c0effd9482",
+      "approval_steps": [
+        "Confirm CC-Q64 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_audit.py`, `tests/test_audit_command.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -568,6 +713,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1700,
+      "revision_id": "trev_104fc2a7760b56c71dfc7adc95d35024",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "L",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_150a413e585fe3b1c06f868832ea86bc",
+      "approval_steps": [
+        "Confirm CC-Q64, CC-Q04 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_tokens.py`, `tests/test_agent.py`, `tests/test_logging_setup.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -617,6 +776,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1100,
+      "revision_id": "trev_bd711e5cdf63c7b4d26fca62e690780b",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "M",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_a2e9334ba3bf962446447088d4e586b2",
+      "approval_steps": [
+        "Confirm CC-Q64, CC-Q04 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_pool_status.py`, `tests/test_pool_watch.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -676,6 +849,20 @@
       "difficulty": "hard",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1700,
+      "revision_id": "trev_745fdbc36fa574165063380a1fe0ad60",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "L",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_814e0d609d00034f286b9b96773697a1",
+      "approval_steps": [
+        "Confirm CC-Q72, CC-Q05 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_state_store.py`, `tests/test_control_plane_persistence.py`, `tests/test_config.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -725,6 +912,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1300,
+      "revision_id": "trev_c939cd3d433b3f7fca5ef2236882aeaa",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "L",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_2a4a64e3dc5a638af733403f6c2c7b62",
+      "approval_steps": [
+        "Confirm CC-Q05 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_batch_limits.py`, `tests/test_results.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -775,6 +976,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1100,
+      "revision_id": "trev_0cf322ebd81b322cdb30f6fd92d43bd9",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "M",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_7cd69bd8f99d4e10c3f7abab3a1decb7",
+      "approval_steps": [
+        "Confirm CC-Q64, CC-Q68, CC-Q67 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_model_cache.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -831,6 +1046,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1500,
+      "revision_id": "trev_666ba70d6fb68afc321d6c047fc6fcec",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "L",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_e83a91dcff11768835c1f553a721ced2",
+      "approval_steps": [
+        "Confirm CC-Q05 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_stub_runtimes.py`, `tests/test_adapter_ollama.py`, `tests/test_adapter_llama_cpp.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -880,6 +1109,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1000,
+      "revision_id": "trev_470f90908627aef771923241f6b36469",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "M",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_060b0cc7d3f1e6e3c5bfbd87f0fbb389",
+      "approval_steps": [
+        "Confirm CC-Q75, CC-Q05 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_adapter_mlx.py`, `tests/test_adapter_vllm.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -940,6 +1183,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1500,
+      "revision_id": "trev_0155b6da26b58d440430f7633a8bdb23",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "L",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_3997ebe5c3fb5698f734139f6ece7534",
+      "approval_steps": [
+        "Confirm CC-Q70, CC-Q69, CC-Q68, CC-Q04 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_node_withdraw.py`, `tests/test_probe_activity.py`, `tests/test_agent_owner_control.py tests/test_agent.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -1001,6 +1258,20 @@
       "difficulty": "hard",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1500,
+      "revision_id": "trev_e2cc98b59fea349f957205baecdbc809",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "L",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_d0759f9b3b4652ca704b9924a92da86a",
+      "approval_steps": [
+        "Confirm CC-Q72, CC-Q64, CC-Q05 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_metering.py`, `tests/test_estimates.py`, `tests/test_usage_report.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -1063,6 +1334,20 @@
       "difficulty": "hard",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1700,
+      "revision_id": "trev_4af3849ec7b5441ba41ddc1ea4bea4b9",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "L",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_09d2db84bbe8960277693011d6a30113",
+      "approval_steps": [
+        "Confirm CC-Q67, CC-Q70, CC-Q64, CC-Q68, CC-Q75, CC-Q05 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_job_command.py`, `tests/test_workload_command.py`, `tests/test_example_embeddings.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -1112,7 +1397,21 @@
       "labels": [
         "quest"
       ],
-      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/8"
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/8",
+      "line_budget": 1000,
+      "revision_id": "trev_a0b5f2abd0e5528aaf1677c55237c934",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "M",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_bb73304ccdf935fd216e83e79dad276c",
+      "approval_steps": [
+        "Confirm CC-Q71, CC-Q73, CC-Q78, CC-Q04, CC-Q05 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_failure_recovery.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
+      ]
     },
     {
       "id": "CC-Q09",
@@ -1160,7 +1459,21 @@
       "labels": [
         "quest"
       ],
-      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/11"
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/11",
+      "line_budget": 1000,
+      "revision_id": "trev_e8696d83acafe8df490bafe5bc4392f0",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "M",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_d9f459aceea06033db538ddda5e8049b",
+      "approval_steps": [
+        "Confirm CC-Q64, CC-Q75, CC-Q76, CC-Q05 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/conformance/` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
+      ]
     },
     {
       "id": "CC-Q08",
@@ -1182,7 +1495,7 @@
         "CC-Q04"
       ],
       "objective": "Admission already checks required_trust_zone against network.trust_zones. Add owner policy and keep that boundary on retries. Show both zones when a job must wait.",
-      "first_step": "Lose the only trusted worker and assert the job waits.",
+      "first_step": "Test required_trust_zone on a forced retry. Preserve network.trust_zones and refuse any conflicting alias before dispatch.",
       "exclusions": "No fallback to a less trusted zone.",
       "scope_paths": [
         "src/compute_commons/models.py",
@@ -1216,7 +1529,21 @@
       "labels": [
         "quest"
       ],
-      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/10"
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/10",
+      "line_budget": 1000,
+      "revision_id": "trev_fc27286437a5d9b88f95a5dfbd9d5225",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "M",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_060779817f07fe01224d0e29d032ad28",
+      "approval_steps": [
+        "Confirm CC-Q66, CC-Q68, CC-Q67, CC-Q70, CC-Q85, CC-Q06, CC-Q04 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_trust_zones.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
+      ]
     },
     {
       "id": "CC-Q87",
@@ -1235,7 +1562,7 @@
         "CC-Q08"
       ],
       "objective": "When several people submit at once, one person's 500-job sweep no longer blocks everyone else: the queue serves users by weighted fair share that the operator sets, and `compute-commons queue` shows each waiting job's position and the reason. This quest adds per-user fair-share scheduling to the control plane.",
-      "first_step": "Queue 100 requests for A and five for B with a simulated clock.",
+      "first_step": "Queue 100 requests for A and five for B with a simulated clock. Persist recent usage, advance the decay window, then restart.",
       "exclusions": "No bypass of trust or capacity policy.",
       "scope_paths": [
         "src/compute_commons/scheduler.py",
@@ -1264,6 +1591,20 @@
       "difficulty": "hard",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1100,
+      "revision_id": "trev_ca8eefb16ef4469eab8c53310f02b508",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "M",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_3cb860b30d8b6541ace21965239b9eac",
+      "approval_steps": [
+        "Confirm CC-Q71, CC-Q73, CC-Q06, CC-Q08 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_fair_share.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -1309,6 +1650,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1300,
+      "revision_id": "trev_ca4395b57cbd6b23a4f637e186a7f878",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "L",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_a538981a3eccf72b18b0104de79f5132",
+      "approval_steps": [
+        "Confirm CC-Q73, CC-Q74, CC-Q06 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_sharded_batch.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -1354,6 +1709,20 @@
       "difficulty": "small",
       "labels": [
         "quest"
+      ],
+      "line_budget": 900,
+      "revision_id": "trev_8aeb588cafd53ae3cb3d4dd78b045aca",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "M",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_d10552fe5d435957578e48d3eb83d82b",
+      "approval_steps": [
+        "Confirm CC-Q70, CC-Q73 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_sdk.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -1398,6 +1767,18 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 900,
+      "revision_id": "trev_c99d1a9568bd22556215339518232eae",
+      "prohibited_paths": [
+        "LICENSE"
+      ],
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_c3c7251cb2d0aa4158312a38ed9dcb97",
+      "approval_steps": [
+        "Confirm CC-Q69, CC-Q73, CC-Q71, CC-Q75 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/e2e/test_two_node_smoke.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -1454,6 +1835,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1300,
+      "revision_id": "trev_29d8f2be756000db5e9c53c36a4c8f7f",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "L",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_ee1aac45a56e60282ca9b23fe9e13d5a",
+      "approval_steps": [
+        "Confirm CC-Q73, CC-Q75, CC-Q76, CC-Q74, CC-Q03 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_benchmark_pool.py`, `tests/test_benchmark_report_check.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -1495,6 +1890,18 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 900,
+      "revision_id": "trev_25481ea0c3d820078c528ce208d36287",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_3482e1548c80c1b4ac4c67068045efe8",
+      "approval_steps": [
+        "Confirm CC-Q79 merged and the base is re-pinned to a main commit containing them.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -1545,6 +1952,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1400,
+      "revision_id": "trev_8974c12fb7198d968f523aad9948a7e1",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "L",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_ab9d14f318fe447b83a9135226fec58e",
+      "approval_steps": [
+        "Confirm CC-Q69, CC-Q73, CC-Q75, CC-Q76, CC-Q05 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_gateway.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -1594,6 +2015,18 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 900,
+      "revision_id": "trev_e450bc354b26fe7bf9052adc9ecf3ba1",
+      "prohibited_paths": [
+        "LICENSE"
+      ],
+      "size": "M",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_95bceaf145d082c274edb4cc7ae2a076",
+      "approval_steps": [
+        "Write `tests/test_packaging.py`, `tests/test_changelog.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -1636,6 +2069,19 @@
       "difficulty": "small",
       "labels": [
         "quest"
+      ],
+      "line_budget": 500,
+      "revision_id": "trev_1137a791f0afca424c7d0a5376c375c6",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_6abebea630c97ebaecd64c7e93f18718",
+      "approval_steps": [
+        "Confirm CC-Q69, CC-Q71 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_threat_model.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -1680,6 +2126,19 @@
       "difficulty": "small",
       "labels": [
         "quest"
+      ],
+      "line_budget": 900,
+      "revision_id": "trev_4918d684362000966abbf015cefc4ae8",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_19803e2b83412a45f72742458ae162c0",
+      "approval_steps": [
+        "Confirm CC-Q69, CC-Q73, CC-Q71, CC-Q75 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_demo.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -1739,6 +2198,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1000,
+      "revision_id": "trev_417fcac3dce4ddd91c28799232cb0d67",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "M",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_57c52b26cc2b614d88b030b8e8b1e903",
+      "approval_steps": [
+        "Confirm CC-Q69, CC-Q73, CC-Q68 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_network_guide.py`, `tests/test_quickstart_commands.py`, `tests/test_docs_links.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -1784,6 +2257,20 @@
       "difficulty": "small",
       "labels": [
         "quest"
+      ],
+      "line_budget": 900,
+      "revision_id": "trev_66391d881067e5d56e652b03055244ad",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "M",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_29a26ac28acc6f2cb76ce9cf4a03ebba",
+      "approval_steps": [
+        "Confirm CC-Q69, CC-Q77 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_service_units.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -1841,6 +2328,20 @@
       "difficulty": "hard",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1300,
+      "revision_id": "trev_57f8aecbdefb1eb9d0457807b62ad6c1",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "L",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_cc551bdb058c4cdde30f96ddd0b692ff",
+      "approval_steps": [
+        "Confirm CC-Q46, CC-Q69, CC-Q70, CC-Q71, CC-Q77, CC-Q80, CC-Q83 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_tls.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -1908,6 +2409,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 900,
+      "revision_id": "trev_45d28da6f81bc463735eeb520816b4bb",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "M",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_405568dcda2661bdd1efb9b90c2d4d42",
+      "approval_steps": [
+        "Confirm CC-Q67, CC-Q69, CC-Q70, CC-Q73, CC-Q64, CC-Q66, CC-Q68, CC-Q72, CC-Q77, CC-Q78, CC-Q79, CC-Q85, CC-Q08, CC-Q09, CC-Q83, CC-Q86, CC-Q87, CC-Q89, CC-Q90 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_troubleshooting_guide.py`, `tests/test_cli_help.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -1955,6 +2470,20 @@
       "difficulty": "hard",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1600,
+      "revision_id": "trev_443a4090ca4ebfecb44936d8ac9fac8a",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "L",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_a1e203b990a4a823cb267ff750933163",
+      "approval_steps": [
+        "Confirm CC-Q69, CC-Q73, CC-Q75, CC-Q79 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_sharded_placement.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     },
     {
@@ -2001,7 +2530,21 @@
       "labels": [
         "quest"
       ],
-      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/12"
+      "github_issue": "https://github.com/thepianistdirector/compute-commons/issues/12",
+      "line_budget": 1600,
+      "revision_id": "trev_c5dd8842c7cc70692b14cabcacb973a9",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "L",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_57d3f7700313273179fea2d854a9d0b5",
+      "approval_steps": [
+        "Confirm CC-Q73, CC-Q74, CC-Q06 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_distributed_finetuning.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
+      ]
     },
     {
       "id": "CC-Q91",
@@ -2048,6 +2591,20 @@
       "difficulty": "medium",
       "labels": [
         "quest"
+      ],
+      "line_budget": 1000,
+      "revision_id": "trev_ec80d64b2e9cbfc83231662a201baddf",
+      "prohibited_paths": [
+        "LICENSE",
+        ".github/"
+      ],
+      "size": "M",
+      "url": "https://tanduna.com/projects/compute-commons/quests/tsk_ad5b52655eeecf573d9172f824b3ee33",
+      "approval_steps": [
+        "Confirm CC-Q78, CC-Q06 merged and the base is re-pinned to a main commit containing them.",
+        "Write `tests/test_power.py` first and show them failing on the base; existing tests keep passing unchanged.",
+        "Every acceptance criterion holds and is checked by a named test or by pasted command output in the PR.",
+        "All verification commands pass in CI on ubuntu-latest; the PR touches only the allowed paths."
       ]
     }
   ],

@@ -25,11 +25,23 @@ Append `--json` to inspect the decision. Try `incompatible-70b-cuda.json` in the
 
 ## Give the second team a turn
 
+**Try the draft simulation** · [PR #23](https://github.com/thepianistdirector/compute-commons/pull/23) adds a replay on its own branch. From a clean checkout, use a separate worktree so your current files stay in place.
+
+```sh
+git fetch origin feat/lab-replay
+git worktree add --detach ../cc-replay FETCH_HEAD
+cd ../cc-replay
+uv run python -m compute_commons.lab
+uv run python -m compute_commons.lab --json
+```
+
+Look for B’s first start at tick 2 and A’s retry at tick 3. The JSON records both attempts, including the lost work. [Read the simulation rules](https://github.com/thepianistdirector/compute-commons/blob/feat/lab-replay/docs/replay.md).
+
 ![Illustration of an owner reclaiming a laptop during a shared run](docs/assets/tanduna/scene-reclaim.jpg)
 
 *Design illustration.* The [six demos](ROADMAP.md) work toward owner withdrawal, safe retries and evidence of fair service. Networked execution, durable queues, checkpoint recovery and physical performance results remain ahead.
 
-**First contribution** · Check [CC-Q02](https://github.com/thepianistdirector/compute-commons/issues/4) and [open PRs](https://github.com/thepianistdirector/compute-commons/pulls). Add a test that proves a job can fit in memory and still violate owner policy. [Contribution guide](CONTRIBUTING.md) · [Progress](PROGRESS.md)
+**First contribution** · Check [CC-Q02](https://github.com/thepianistdirector/compute-commons/issues/4) and [open PRs](https://github.com/thepianistdirector/compute-commons/pulls). Review the [fixture draft](https://github.com/thepianistdirector/compute-commons/pull/24). Change only the allowed license in a test copy of the laptop profile and verify that the refusal disappears. [Contribution guide](CONTRIBUTING.md) · [Progress](PROGRESS.md)
 
 Only share machines with the owner's consent. Subscription sharing, pooled credentials and a public paid marketplace are out of scope.
 

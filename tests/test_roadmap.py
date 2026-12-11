@@ -37,3 +37,15 @@ def test_one_reviewable_card_per_live_task():
     for section in roadmap["quarters"] + roadmap["horizons"]:
         assert section["summary"] in page
         assert all(goal in page for goal in section["goals"])
+
+
+def test_scope_and_wave_constraints():
+    cards = {q["id"]: q for q in read("quests.json")["quests"]}
+    for index, wave in enumerate(read("quarter-plan.json")["waves"], 1):
+        for item in wave["quests"]:
+            card = cards[item["quest"]]
+            assert card["wave"] == index
+            assert card["line_budget"] > 0
+            assert "LICENSE" in card["prohibited_paths"]
+            assert not set(card["prohibited_paths"]).intersection(card["scope_paths"])
+            assert card["revision_id"].startswith("trev_")
