@@ -7,6 +7,8 @@ from pathlib import Path
 from .plan import Request
 from .transport import Handler
 
+SAMPLE = Path(__file__).resolve().parents[3] / "examples/school.json"
+
 ASSETS = {
     "/": ("index.html", "text/html"),
     "/screen.css": ("screen.css", "text/css"),
@@ -50,6 +52,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=0)
     args = parser.parse_args()
-    with workbench(Path("examples/school.json"), args.port) as app:
+    if not SAMPLE.is_file():
+        parser.error("School example missing. Use an editable checkout.")
+    with workbench(SAMPLE, args.port) as app:
         print(f"http://127.0.0.1:{app.server_port}", flush=True)
         app.serve_forever()
