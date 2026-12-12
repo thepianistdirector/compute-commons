@@ -51,6 +51,8 @@ class Device:
             _number(self.temperature_c, "temperature_c", -50, 120)
             if type(self.metered) is not bool:
                 raise ValueError("Phone network state required")
+        elif any(x is not None for x in (self.battery_pct, self.temperature_c, self.metered)):
+            raise ValueError("Only a phone can declare mobile state")
 
 
 @dataclass(frozen=True)
