@@ -15,3 +15,5 @@ At second 4 the accounting channel disconnects. Dispatch and result delivery sti
 The simulation produces 5,559,680 once at second 18. A missing tile means no final result. At second 22 the receipt channel delivers events out of order and repeats one. The school recomputes transfer and energy estimates from event times and declared rates. Both sides should reconcile nine unique attempts, including the interrupted one. One identical duplicate is harmless. Delete a row or alter its cost and verification must report a difference even if both copies have the same edit.
 
 The ledger key combines loan, job fingerprint, tile and attempt. Compare only against a trusted original trial. The checker replays that trial and cannot authenticate its origin. A settled account can describe incomplete work. The timestamps and power figures are simulated. This experiment models a single interrupted accounting link, without durable workers, signatures or cross-site trust.
+
+[Measure the cost of a local retry](recovery.md) with the same fixed arithmetic.
