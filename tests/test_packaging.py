@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+import sys
 import tomllib
 from pathlib import Path
 
@@ -29,7 +30,7 @@ def test_installed_wheel(tmp_path):
     assert (dist / f"compute_commons-{version}.tar.gz").is_file()
     (wheel,) = dist.glob("*.whl")
     env = tmp_path / "clean"
-    run("uv", "venv", str(env))
+    run("uv", "venv", "--python", sys.executable, str(env))
     run("uv", "pip", "install", "--python", str(env / "bin/python"), "--no-index", str(wheel))
     cli = str(env / "bin/compute-commons")
     assert "check-fit" in run(cli, "--help")

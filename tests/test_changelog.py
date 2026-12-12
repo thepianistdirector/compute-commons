@@ -22,6 +22,7 @@ def check(text):
 
 def test_changelog_and_checklist():
     check((ROOT / "CHANGELOG.md").read_text())
+    assert "\n#### Added\n" in (ROOT / "CHANGELOG.md").read_text()
     guide = (ROOT / "docs/releasing.md").read_text()
     for word in ("Maintainer", "Reviewer", "Evidence", "workflow_dispatch", "SHA"):
         assert word in guide
