@@ -1,0 +1,90 @@
+{
+  "schema": "school/v1",
+  "local": "school",
+  "parts": 8,
+  "partitionable": true,
+  "engine": "portable",
+  "memory_gib": 4,
+  "disk_gib": 2,
+  "regions": [
+    "south",
+    "north"
+  ],
+  "transfer_mib": 20,
+  "deadline_s": 20,
+  "nodes": [
+    {
+      "name": "school",
+      "kind": "cpu",
+      "region": "south",
+      "opt_in": true,
+      "memory_gib": 16,
+      "disk_gib": 40,
+      "ready_s": 0,
+      "stop_s": 200,
+      "work_s": 6,
+      "rate_mib_s": 10,
+      "watts": 40,
+      "energy_j": 30000
+    },
+    {
+      "name": "campus",
+      "kind": "gpu",
+      "region": "north",
+      "opt_in": true,
+      "memory_gib": 8,
+      "disk_gib": 40,
+      "ready_s": 0,
+      "stop_s": 200,
+      "work_s": 3,
+      "rate_mib_s": 10,
+      "watts": 100,
+      "energy_j": 30000
+    },
+    {
+      "name": "server",
+      "kind": "high-memory",
+      "region": "south",
+      "opt_in": true,
+      "memory_gib": 128,
+      "disk_gib": 40,
+      "ready_s": 4,
+      "stop_s": 200,
+      "work_s": 4,
+      "rate_mib_s": 20,
+      "watts": 70,
+      "energy_j": 30000
+    },
+    {
+      "name": "center",
+      "kind": "data-center",
+      "region": "north",
+      "opt_in": true,
+      "memory_gib": 64,
+      "disk_gib": 40,
+      "ready_s": 10,
+      "stop_s": 200,
+      "work_s": 2,
+      "rate_mib_s": 20,
+      "watts": 200,
+      "energy_j": 30000
+    },
+    {
+      "name": "phone",
+      "kind": "phone",
+      "region": "south",
+      "opt_in": true,
+      "memory_gib": 4,
+      "disk_gib": 40,
+      "ready_s": 0,
+      "stop_s": 200,
+      "work_s": 12,
+      "rate_mib_s": 2,
+      "watts": 4,
+      "energy_j": 30000,
+      "battery_pct": 28,
+      "temperature_c": 42,
+      "metered": true
+    }
+  ]
+}
