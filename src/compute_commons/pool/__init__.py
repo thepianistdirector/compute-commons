@@ -1,5 +1,6 @@
 """Local decision support for a school batch. No worker or network access."""
 
+from .exchange import export, preview
 from .loan import replay, verify
 from .plan import Request, compare, inspect
 
@@ -9,6 +10,8 @@ OPERATIONS = (
     "allocation.propose",
     "loan.replay",
     "loan.verify",
+    "brief.export",
+    "advice.preview",
 )
 
 
@@ -19,6 +22,10 @@ def operate(operation: str, request: dict) -> dict:
         return replay(request)
     if operation == "loan.verify":
         return verify(request)
+    if operation == "brief.export":
+        return export(request)
+    if operation == "advice.preview":
+        return preview(request)
     job = Request.parse(request)
     graph = inspect(job)
     data = dict(mode="simulation", nodes=graph, deadline_s=job.deadline_s)
