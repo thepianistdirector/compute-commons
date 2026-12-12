@@ -20,7 +20,8 @@ from compute_commons.models import WorkloadType
 
 BenchmarkMode = Literal["single_machine_baseline", "pool_execution"]
 MeasurementProvenance = Literal["synthetic_local_process", "physical_hardware"]
-BenchmarkRunner = Callable[[dict[str, Any], bool], int]
+CancelProbe = Callable[[int], bool]
+BenchmarkRunner = Callable[[dict[str, Any], CancelProbe], int]
 
 
 @dataclass(frozen=True)
@@ -96,7 +97,7 @@ class ComparisonReport:
             "baseline": self.baseline.to_dict(),
             "pool": self.pool.to_dict(),
             "latency_ratio_pool_vs_baseline": round(self.latency_ratio_pool_vs_baseline, 4),
-            "end_to_end_ratio_pool_vs_baseline": round(self.end_to_end_ratio_pool_vs_baseline, 4),
+            "end_to_end_ratio_pool_vs_baseline": self.end_to_end_ratio_pool_vs_baseline,
             "throughput_ratio_pool_vs_baseline": round(self.throughput_ratio_pool_vs_baseline, 4),
             "speedup_verdict": self.speedup_verdict,
         }
@@ -137,7 +138,7 @@ def run_benchmark(
         t_dequeue = time.perf_counter()
         data = json.loads(serialized)
         t_start = time.perf_counter()
-        units = runner(data, False)
+        units = runner(data, lambda _: False)
         t_done = time.perf_counter()
 
         queue_ms = (t_dequeue - t_submit) * 1000.0
@@ -166,18 +167,30 @@ def run_benchmark(
             queue_hook()
         t_dequeue = time.perf_counter()
         data = json.loads(serialized)
-        t_cancel_start = time.perf_counter()
-        units = runner(data, True)
+        # Request cancellation at a reproducible progress boundary inside the stub.
+        stop_after = max(1, min(t.units_processed for t in recorded) // 4)
+        t_cancel_start = None
+
+        def request_stop(processed: int) -> bool:
+            nonlocal t_cancel_start
+            if processed >= stop_after and t_cancel_start is None:
+                t_cancel_start = time.perf_counter()
+            return t_cancel_start is not None
+
+        t_start = time.perf_counter()
+        units = runner(data, request_stop)
         t_cancel_done = time.perf_counter()
-        if not 0 <= units < min(t.units_processed for t in recorded):
+        if t_cancel_start is None or not stop_after <= units < min(
+            t.units_processed for t in recorded
+        ):
             raise ValueError("Stub did not stop early")
         cancel_ms = max(0.0, (t_cancel_done - t_cancel_start) * 1000.0)
         recorded.append(
             TrialMetrics(
                 trial_index=trials,
                 queue_ms=(t_dequeue - t_submit) * 1000.0,
-                start_ms=(t_cancel_start - t_dequeue) * 1000.0,
-                latency_ms=cancel_ms,
+                start_ms=(t_start - t_dequeue) * 1000.0,
+                latency_ms=(t_cancel_done - t_start) * 1000.0,
                 throughput_units_per_sec=0.0,
                 cancel_ms=cancel_ms,
                 cancelled=True,
@@ -283,7 +296,7 @@ def render_markdown_report(report: ComparisonReport) -> str:
         f"- **Baseline provenance:** `{b.provenance}` ({b_hw})",
         f"- **Pool provenance:** `{p.provenance}` ({p_hw})",
         f"- **Verdict:** `{report.speedup_verdict}` "
-        f"(pool/baseline end-to-end ratio = `{report.end_to_end_ratio_pool_vs_baseline:.3f}`, "
+        f"(pool/baseline end-to-end ratio = `{report.end_to_end_ratio_pool_vs_baseline}`, "
         f"latency ratio = `{report.latency_ratio_pool_vs_baseline:.3f}`, "
         f"throughput ratio = `{report.throughput_ratio_pool_vs_baseline:.3f}`)",
         "",
@@ -329,10 +342,10 @@ def run_local_rehearsal(trials: int = 3, workload: WorkloadType = "batch") -> Co
         raise ValueError("Choose batch or inference")
     payload = {"workload": workload, "items": [f"item-{i}" for i in range(64)]}
 
-    def local_work(data: dict[str, Any], cancel_requested: bool) -> int:
+    def local_work(data: dict[str, Any], cancel_requested: CancelProbe) -> int:
         state = b""
         for index, item in enumerate(data["items"]):
-            if cancel_requested:
+            if cancel_requested(index):
                 return index
             # A token depends on the previous token. Batch items are independent.
             prefix = state if data["workload"] == "inference" else b""

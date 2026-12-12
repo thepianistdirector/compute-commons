@@ -32,9 +32,10 @@ def _sample_hardware(label: str) -> HardwareProfile:
 def test_benchmark_separates_queue_start_latency_throughput_and_cancel() -> None:
     payload = {"prompt": "Summarize cooperative compute.", "max_tokens": 16}
 
-    def runner(data: dict, cancel_requested: bool) -> int:
-        if cancel_requested:
-            return 0
+    def runner(data: dict, cancel_requested) -> int:
+        for i in range(data["max_tokens"]):
+            if cancel_requested(i):
+                return i
         return int(data["max_tokens"])
 
     result = run_benchmark(
@@ -76,11 +77,11 @@ def test_comparison_requires_identical_inputs_and_reports_negative_speedup_plain
     )
     payload = {"batch_items": [1, 2, 3, 4]}
 
-    def fast_local(_data: dict, _cancel: bool) -> int:
+    def fast_local(_data: dict, _cancel) -> int:
         advance(0.002)
         return 4
 
-    def slow_pool(_data: dict, _cancel: bool) -> int:
+    def slow_pool(_data: dict, _cancel) -> int:
         advance(0.015)
         return 4
 
@@ -167,7 +168,7 @@ def test_verdict_counts_pool_queue_overhead_not_only_execution_latency(monkeypat
     )
     payload = {"batch_items": [1, 2]}
 
-    def same_speed(_data: dict, _cancel: bool) -> int:
+    def same_speed(_data: dict, _cancel) -> int:
         advance(0.002)
         return 2
 
@@ -204,8 +205,10 @@ def test_stub_really_stops_early_and_records_total(tmp_path, workload):
         run = report[mode]
         assert run["workload_type"] == workload
         normal, *_, cancelled = run["trials"]
-        assert 0 <= cancelled["units_processed"] < normal["units_processed"] == 64
+        assert 0 < cancelled["units_processed"] < normal["units_processed"] == 64
         assert cancelled["cancelled"]
+        assert cancelled["units_processed"] == 16
+        assert 0 <= cancelled["cancel_ms"] <= cancelled["latency_ms"]
         assert normal["end_to_end_ms"] == pytest.approx(
             normal["queue_ms"] + normal["start_ms"] + normal["latency_ms"]
         )
@@ -216,6 +219,8 @@ def test_stub_really_stops_early_and_records_total(tmp_path, workload):
     [
         (0.95, "faster_than_baseline"),
         (1.0, "comparable_to_baseline"),
+        (0.95001, "comparable_to_baseline"),
+        (1.04999, "comparable_to_baseline"),
         (1.05, "slower_than_baseline"),
     ],
 )
@@ -227,7 +232,11 @@ def test_inclusive_thresholds(ratio, verdict):
     sample = run_local_rehearsal(1)
     a = replace(sample.baseline, summary={**sample.baseline.summary, "median_end_to_end_ms": 100})
     b = replace(sample.pool, summary={**sample.pool.summary, "median_end_to_end_ms": 100 * ratio})
-    assert compare_baseline_vs_pool(a, b).speedup_verdict == verdict
+    report = compare_baseline_vs_pool(a, b)
+    assert report.speedup_verdict == verdict
+    raw = report.end_to_end_ratio_pool_vs_baseline
+    assert report.to_dict()["end_to_end_ratio_pool_vs_baseline"] == raw
+    assert f"end-to-end ratio = `{raw}`" in render_markdown_report(report)
 
 
 def test_stub_cannot_claim_hardware():
