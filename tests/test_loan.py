@@ -48,14 +48,23 @@ def test_settlement_checks_both_ledgers_against_trace(trial, damage):
     if damage == "missing":
         school.pop()
     elif damage == "both":
+
+        def key(row):
+            return tuple(row[k] for k in ("loan", "job", "part", "attempt"))
+
+        (target,) = [r for r in school if key(r) == key(owner[0])]
         owner[0]["estimated_j"] += 1
-        school[0]["estimated_j"] += 1
+        target["estimated_j"] += 1
+        assert target == owner[0]
     else:
         if damage == "conflict":
             owner.append(deepcopy(owner[0]))
         owner[-1]["end_s"] += 1
     result = operate("loan.verify", dict(trial=trial, school=school, owner=owner))
     assert not result["settled"] and result["differences"]
+    if damage == "both":
+        assert {d["side"] for d in result["differences"]} == {"school", "owner"}
+        assert {tuple(json.loads(d["key"])) for d in result["differences"]} == {key(target)}
 
 
 def test_duplicate_delivery_and_reordering_do_not_double_count(trial):
@@ -100,3 +109,10 @@ def test_cost_disagreement_is_detected_before_replay_is_trusted(trial, monkeypat
     report = operate("loan.replay", trial)
     assert not report["settled"]
     assert report["differences"][0]["side"] == "school"
+
+
+def test_buffer_drains_before_later_live_completions(trial):
+    trial["reconnect_s"] = 8
+    report = operate("loan.replay", trial)
+    assert [r["end_s"] for r in report["school"]] == [7, 6, 5, 9, 12, 13, 14, 16, 18]
+    assert report["settled"] and report["duplicates"] == 1
