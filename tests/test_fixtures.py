@@ -35,6 +35,8 @@ def test_memory_runtime_and_license_decide_placement():
     assert len({job.job_id for job in jobs.values()}) == len(jobs) >= 3
     laptop = nodes["sample-macbook"]
     server = nodes["sample-dual-gpu"]
+    assert server.hardware_facts["memory_scope"] == "one GPU"
+    assert server.memory.total_gib == int(server.hardware_facts["per_device_gib"])
     batch = jobs["lab-batch"]
     assert evaluate_pool([laptop, server], batch).selected_node_id == laptop.node_id
 
@@ -45,7 +47,7 @@ def test_memory_runtime_and_license_decide_placement():
     assert not reasons(server, batch)
     assert reasons(laptop, jobs["batch-embeddings"]) == {"runtime_unsupported"}
     assert reasons(laptop, jobs["inference-llama3-8b"]) == {"model_license_disallowed"}
-    # The two 16 GiB cards cannot serve an 18 GiB single-device request.
+    # Admission sees the declared 15 GiB offer. It does not infer a per-card limit.
     assert reasons(server, jobs["large-batch"]) == {"insufficient_memory"}
     assert reasons(laptop, jobs["large-batch"]) == {"insufficient_memory"}
     assert evaluate_pool([server, laptop], jobs["large-batch"]).selected_node_id is None

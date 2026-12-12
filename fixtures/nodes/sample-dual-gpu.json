@@ -1,6 +1,6 @@
 {
   "node_id": "sample-dual-gpu",
-  "display_name": "Simulated dual-gpu",
+  "display_name": "Simulated dual GPU server (one card offered)",
   "owner": "example-lab",
   "os": "ubuntu-24.04",
   "accelerator": "dual-rtx-4080",
@@ -39,6 +39,7 @@
   "hardware_facts": {
     "source": "synthetic profile",
     "gpu": "2 x RTX 4080",
+    "memory_scope": "one GPU",
     "per_device_gib": "16"
   },
   "operator_estimates": {
