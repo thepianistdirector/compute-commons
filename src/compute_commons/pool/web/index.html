@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>School batch · Compute Commons</title>
+  <link rel="stylesheet" href="/screen.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <strong><span class="mark" aria-hidden="true">▦</span> Compute Commons</strong>
+  <span class="tag">Local simulation</span>
+</div></header>
+<main class="wrap">
+  <div class="heading">
+    <div><small>School batch &nbsp; / &nbsp; 01</small>
+    <h1>Can we finish on time?</h1>
+    <p>Split a sum of squares across borrowed slots. All timings and energy figures are simulated.</p></div>
+    <button id="reset">Reset example</button>
+  </div>
+  <div class="controls">
+    <label>Deadline <input type="number" min="1" max="120" id="deadline" required> s</label>
+    <label><input type="checkbox" id="revoke" checked> Revoke campus GPU at 7 s</label>
+    <label><input type="checkbox" id="regional"> Keep data in the south</label>
+  </div>
+  <p id="error" role="alert"></p>
+  <div class="columns">
+    <section>
+      <div class="metrics">
+        <div>School alone<b id="local">–</b></div>
+        <div>Best single host<b id="best">–</b></div>
+        <div id="verdict">Shared pool<b id="finish">–</b></div>
+      </div>
+      <h2 id="status" aria-live="polite">Comparing slots…</h2>
+      <p id="note"></p>
+      <div id="timeline"></div>
+      <div id="legend"><span>Accepted</span><span>Withdrawn</span><span>Retry</span></div>
+      <div class="summary" id="summary"></div>
+      <div class="bar"><h2>Attempt ledger</h2><button id="download" disabled>Save receipt ↓</button></div>
+      <p id="settlement"></p>
+      <details><summary>Inspect attempts</summary>
+        <table><thead><tr><th>Tile</th><th>Slot</th><th>Time (s)</th><th>State</th></tr></thead>
+        <tbody id="rows"></tbody></table>
+      </details>
+      <div class="return">
+        <h2>Review a returned plan</h2>
+        <p>Open proposal.json from a selected brief. Review changes before trying them in the simulation.</p>
+        <input type="file" id="returned" accept=".json" aria-label="Returned proposal">
+        <p id="review" role="status"></p>
+        <button id="apply" disabled>Apply to simulation</button>
+      </div>
+    </section>
+    <aside>
+      <section class="advisor">
+        <small>Local advisor</small>
+        <h2>What should we prioritize?</h2>
+        <select id="goal" aria-label="Planning objective">
+          <option value="finish">Earliest finish</option>
+          <option value="energy">Least estimated energy</option>
+          <option value="transfer">Least data transfer</option>
+        </select>
+        <p id="advice"></p>
+        <button id="use" disabled>Try suggested slots</button>
+        <p class="hint">The advisor plans before any withdrawal. Try the selection to see how it holds up.</p>
+      </section>
+      <section>
+        <h2>Shared slots</h2>
+        <p>Uncheck a slot to leave it out. The school is always included.</p>
+        <div id="profiles"></div>
+        <button id="export">Save selected brief ↓</button>
+        <p class="hint">The brief contains the selected profiles, job and editable proposal in one JSON file.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+</body></html>
