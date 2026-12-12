@@ -15,12 +15,23 @@ DESCRIPTIONS = {
     "capacity.inspect": "Explain eligible and refused slots for a school/v1 request.",
     "job.simulate": "Compare local, single and pooled schedules for a school/v1 request.",
     "allocation.propose": "Choose a deadline plan for a school/v1 request.",
-    "loan.replay": "Simulate request, loan, node, disconnect_s, revoke_s and reconnect_s.",
+    "loan.replay": "Up to 256 tiles. Supply request, loan, node and the three event times.",
     "loan.verify": "Check trial, owner and school receipt lists for missing or altered entries.",
     "brief.export": "Return file contents for request and include (selected device names).",
     "advice.preview": "Check request, include and a subset/v1 proposal without writing a file.",
     "assistant.suggest": "Use request, include, history and goal (finish, energy, transfer).",
 }
+
+
+def _analyze(name, data):
+    # Bound the two returned ledgers so a caller can send them back to loan.verify.
+    if name == "loan.replay" and isinstance(data, dict):
+        request = data.get("request")
+        if isinstance(request, dict):
+            parts = request.get("parts")
+            if type(parts) is int and parts > 256:
+                raise ValueError("Use at most 256 tiles for a transport replay")
+    return operate(name, data)
 
 
 def _tools():
@@ -62,7 +73,9 @@ class Session:
             return None
         if type(index) not in (int, str):
             return _error(None, -32600, "Invalid request id")
-        if method == "initialize" and not self.initialized:
+        if method == "initialize":
+            if self.initialized:
+                return _error(index, -32600, "Already initialized")
             requested = params.get("protocolVersion")
             result = dict(
                 protocolVersion=requested if requested in VERSIONS else VERSIONS[0],
@@ -82,7 +95,7 @@ class Session:
             if name not in OPERATIONS or not isinstance(args, dict) or set(args) != {"data"}:
                 return _error(index, -32602, "Unknown tool or arguments")
             try:
-                text = json.dumps(operate(name, args["data"]), allow_nan=False)
+                text = json.dumps(_analyze(name, args["data"]), allow_nan=False)
                 result = dict(content=[{"type": "text", "text": text}], isError=False)
             except (ValueError, RecursionError):
                 result = dict(
@@ -100,8 +113,8 @@ def _error(index, code, message):
 def stdio():
     session = Session()
     stream = sys.stdin.buffer
-    while line := stream.readline(LIMIT + 1):
-        if len(line) > LIMIT:
+    while line := stream.readline(LIMIT + 2):
+        if len(line.removesuffix(b"\n").removesuffix(b"\r")) > LIMIT:
             while line and not line.endswith(b"\n"):
                 line = stream.readline(LIMIT)
             answer = _error(None, -32600, "Request too large")
@@ -143,7 +156,7 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 <= length <= LIMIT:
                 return self._send(413, {"error": "invalid size"})
             data = json.loads(self.rfile.read(length))
-            result = operate(name, data)
+            result = _analyze(name, data)
         except (ValueError, RecursionError):
             return self._send(400, {"error": "invalid simulation input"})
         self._send(200, result)

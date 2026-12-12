@@ -156,3 +156,46 @@ def test_every_operation_crosses_all_transports(http):
         msg = rpc(2, "tools/call", name=name, arguments={"data": request})
         item = stdio([INIT, READY, msg])[-1]["result"]
         assert json.loads(item["content"][0]["text"]) == expected
+
+
+def test_mcp_line_boundary_and_duplicate_handshake():
+    size = 256 * 1024
+    ping = rpc(3, "ping")
+    _, duplicate, exact, large, last = stdio(
+        [INIT, READY, INIT, ping.ljust(size), ping.ljust(size + 1), ping]
+    )
+    assert exact["result"] == last["result"] == {}
+    assert large["error"]["code"] == -32600
+    assert duplicate["error"]["code"] == -32600
+
+
+def test_duplicate_initialize_is_a_session_error():
+    assert stdio([INIT, READY, INIT])[-1]["error"]["code"] == -32600
+
+
+def test_large_receipt_cannot_be_stranded(http):
+    from copy import deepcopy
+
+    request = deepcopy(REQUEST)
+    for node in request["nodes"]:
+        node.update(energy_j=10**9, stop_s=10**6)
+    trial = dict(
+        request=request, loan="overnight", node="campus", disconnect_s=4, revoke_s=7, reconnect_s=22
+    )
+
+    def call(name, data):
+        message = rpc(2, "tools/call", name=name, arguments={"data": data})
+        return stdio([INIT, READY, message])[-1]["result"]
+
+    for size in (256, 257, 1000):
+        request["parts"] = size
+        code, report = http("loan.replay", trial)
+        mcp = call("loan.replay", trial)
+        if size > 256:
+            assert code == 400 and mcp["isError"]
+            continue
+        assert code == 200 and json.loads(mcp["content"][0]["text"]) == report
+        proof = dict(trial=trial, owner=report["owner"], school=report["school"])
+        status, check = http("loan.verify", proof)
+        assert status == 200 and check["settled"]
+        assert json.loads(call("loan.verify", proof)["content"][0]["text"]) == check

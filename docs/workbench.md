@@ -9,3 +9,7 @@ From this checkout, run `uv run python -m compute_commons.pool.workbench` and op
 5. Save the selected brief. It bundles Markdown, scenario and proposal as three entries in one JSON file. Return only the value of the proposal entry as a JSON file. Try the phone first, then remove it. Preview the diff before applying. A changed set of slots or deadline requires a fresh brief. To compare with the file workflow, reset, uncheck only the data center and load the corrected proposal from the CLI example. Keep the original source and selection identical. Reset discards local changes.
 
 [Local decision rules](advisor.md) · [Selective export without the browser](exchange.md) · [Accounting example](withdrawal.md)
+
+## Check a delayed export
+
+With Python Playwright and Chromium already available, run `PYTHONPATH=src python tests/workbench_browser.py` from the checkout root. The browser holds one export until a new deadline has produced a fresh plan. A late failure must leave the new plan alone. A failure for the current plan must show an error that Reset clears. The test uses only the loopback demo and synthetic inputs.

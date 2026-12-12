@@ -200,7 +200,9 @@ async function start() {
     try {
       const brief = await call("brief.export", scope);
       if (id === generation) save("school-brief.json",brief);
-    } catch (error) { put("error",error.message); }
+    } catch (error) {
+      if (id === generation) put("error", error.message);
+    }
   };
   reset();
 }
