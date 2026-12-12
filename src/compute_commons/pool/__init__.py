@@ -1,5 +1,6 @@
 """Local decision support for a school batch. No worker or network access."""
 
+from .advisor import suggest
 from .exchange import export, preview
 from .loan import replay, verify
 from .plan import Request, compare, inspect
@@ -10,6 +11,7 @@ OPERATIONS = (
     "allocation.propose",
     "loan.replay",
     "loan.verify",
+    "assistant.suggest",
     "brief.export",
     "advice.preview",
 )
@@ -18,6 +20,8 @@ OPERATIONS = (
 def operate(operation: str, request: dict) -> dict:
     if operation not in OPERATIONS:
         raise ValueError("Unknown operation")
+    if operation == "assistant.suggest":
+        return suggest(request)
     if operation == "loan.replay":
         return replay(request)
     if operation == "loan.verify":
