@@ -15,7 +15,7 @@ OPUS = "claude-opus-5-5"
 NEON = "gemini-4-neon"
 
 
-def check(builder, reviewers, *, login="fixture", **overrides):
+def check(builder, reviewers, *, login="fixture", root=ROOT, **overrides):
     workflow = (ROOT / ".github/workflows/review-bound.yml").read_text()
     script = dedent(workflow.split("          script: |\n", 1)[1])
     # Run the checked-in JavaScript with local stand-ins for the Actions API.
@@ -42,7 +42,7 @@ def check(builder, reviewers, *, login="fixture", **overrides):
     pr = {"body": f"Built-by: {builder}", "head": {"sha": HEAD}}
     result = subprocess.run(
         ["node", "-e", harness + "\n(async () => {\n" + script + "\n})();"],
-        cwd=ROOT,
+        cwd=root,
         input=json.dumps(dict(pr=pr, comments=comments)),
         text=True,
         capture_output=True,
@@ -87,3 +87,23 @@ def test_only_independent_current_evidence_counts():
     assert state == "failure" and "same-family" in reason
     state, reason = check(ASTRA, [OPUS, NEON], author_model=OLD)
     assert state == "failure" and "author_model mismatch" in reason
+
+
+@pytest.mark.parametrize("name", ["constructor", "toString", "__proto__"])
+def test_only_declared_model_ids_count(name):
+    assert check(name, [OPUS, NEON])[0] == "failure"
+    assert check(OPUS, [name, NEON])[0] == "failure"
+
+
+@pytest.mark.parametrize("reviewer", [[ASTRA], None, 1, {}])
+def test_reviewer_identity_must_be_a_string(reviewer):
+    assert check(OPUS, [reviewer, NEON])[0] == "failure"
+
+
+def test_unknown_family_cannot_supply_an_approval_or_build(tmp_path):
+    policy = tmp_path / ".github/review-models.json"
+    policy.parent.mkdir()
+    models = {ASTRA: "openai", OPUS: "anthropic", NEON: "google", "unknown": "invalid"}
+    policy.write_text(json.dumps({"models": models}))
+    assert check(OPUS, ["unknown", NEON], root=tmp_path)[0] == "failure"
+    assert check("unknown", [ASTRA, NEON], root=tmp_path)[0] == "failure"

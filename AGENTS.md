@@ -23,6 +23,8 @@
 - **CI runners:** This repository is public, so GitHub Actions uses GitHub's free hosted runners (`runs-on: ubuntu-latest`), not InstaBox (`owner: 2026-12-08-compute-commons-compute-commons-ci-runners-f5c704`). Run builds and tests in CI instead of on the Mac.
 - Baseline validation: `python3 scripts/validate_repo.py`
 - Code checks (once `pyproject.toml` lands in W1): `uv run ruff check . && uv run pytest`
-- For current OpenAI builds and reviews, use exactly `gpt-6.3-astra` at high effort or higher. Verify effort separately because `review-bound` has no effort field. Preserve original model attribution on historical records.
+- For current OpenAI builds and reviews, use exactly `gpt-6.3-astra` at high effort or higher. The model map only identifies families. Before integration, verify independent runtime evidence of the builder’s and reviewers’ effort for the current head. Missing evidence or effort below the required minimum blocks integration even if `review-bound` passes. The v1 record has no trusted effort field.
+- Keep historical records and author IDs intact. A comment on a closed PR can trigger a check under the current policy. Do not replay old verdicts or edit historical PRs to satisfy a newer allowlist.
+- The offline policy tests run the checked-in verification script with local fixtures. Install Node.js 20 or newer alongside the Python tools and run `uv run pytest tests/test_review_models.py`.
 - Every change lands via one focused branch + worktree + PR with a failing test first, cross-family review (`review-bound` against `.github/review-models.json`), and green CI.
 - Never commit secrets, credentials, or private host addresses. Preserve verbatim `LICENSE` (`AGPL-3.0`).

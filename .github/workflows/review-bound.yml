@@ -52,6 +52,11 @@ jobs:
             }
 
             const allowlist = JSON.parse(fs.readFileSync('.github/review-models.json', 'utf8')).models || {};
+            const familyFor = (id) => {
+              if (typeof id !== 'string' || !Object.hasOwn(allowlist, id)) return null;
+              const family = allowlist[id];
+              return ['anthropic', 'openai', 'google'].includes(family) ? family : null;
+            };
             const body = pr.body || '';
             const builtMatch = body.match(/^Built-by:\s*(\S+)\s*$/m);
             if (!builtMatch) {
@@ -60,7 +65,8 @@ jobs:
               return;
             }
             const builtBy = builtMatch[1].trim();
-            if (!allowlist[builtBy]) {
+            const authorFamily = familyFor(builtBy);
+            if (!authorFamily) {
               await setStatus('failure', `Built-by model not in allowlist: ${builtBy}`);
               core.setFailed(`Built-by model not in allowlist: ${builtBy}`);
               return;
@@ -97,10 +103,9 @@ jobs:
                 errors.push(`Comment ${c.id} author_model mismatch`);
                 continue;
               }
-              const reviewerFamily = allowlist[rec.reviewer_model];
-              const authorFamily = allowlist[rec.author_model];
+              const reviewerFamily = familyFor(rec.reviewer_model);
               if (!reviewerFamily) {
-                errors.push(`Comment ${c.id} reviewer_model not allowlisted: ${rec.reviewer_model}`);
+                errors.push(`Comment ${c.id} reviewer_model must be an allowlisted string`);
                 continue;
               }
               if (reviewerFamily === authorFamily) {
