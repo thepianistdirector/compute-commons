@@ -1,0 +1,38 @@
+name: Package rehearsal
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v4
+      - run: uv python install 3.12
+      - run: uv run --python 3.12 pytest tests/test_changelog.py tests/test_packaging.py
+      - name: Install the exact wheel being archived
+        run: |
+          uv build --out-dir dist
+          env_dir="$RUNNER_TEMP/clean"
+          uv venv --python 3.12 "$env_dir"
+          uv pip install --python "$env_dir/bin/python" --no-index dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$env_dir/bin/compute-commons" --help
+          "$env_dir/bin/compute-commons" check-fit \
+            --node "$GITHUB_WORKSPACE/fixtures/nodes/mac-studio-m2.json" \
+            --workload "$GITHUB_WORKSPACE/fixtures/workloads/inference-llama3-8b.json"
+          cd "$GITHUB_WORKSPACE/dist"
+          sha256sum *.whl *.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
