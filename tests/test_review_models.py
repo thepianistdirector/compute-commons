@@ -16,33 +16,67 @@ NEON = "gemini-4-neon"
 
 
 def check(builder, reviewers, *, login="fixture", root=ROOT, event="opened", **overrides):
+    # Run the actual Actions entry point with offline GitHub responses.
     workflow = (ROOT / ".github/workflows/review-bound.yml").read_text()
     script = dedent(workflow.split("          script: |\n", 1)[1])
-    # Run the checked-in JavaScript with local stand-ins for the Actions API.
+    if root != ROOT:
+        module = Path("scripts/review_bound.cjs")
+        (root / "scripts").mkdir(exist_ok=True)
+        (root / module).write_bytes((ROOT / module).read_bytes())
     harness = """
     const {pr, comments, event} = JSON.parse(require('fs').readFileSync(0, 'utf8'));
     const comment = event.endsWith('comment');
-    const context = {repo: {owner: 'fixture', repo: 'local'},
-        eventName: comment ? 'issue_comment' : 'pull_request_target',
-        payload: {issue: {number: 1}, pull_request: {number: 1},
-                  action: comment ? 'created' : event}};
+    const context = {
+        repo: {owner: 'fixture', repo: 'local'}, runId: 10,
+        eventName: comment ? 'issue_comment' : 'workflow_run',
+        payload: {
+            repository: {owner: {id: 1, login:'fixture'}},
+            issue: {number: 1, pull_request:{}},
+            workflow_run: {event:'pull_request',head_sha:pr.head.sha,pull_requests:[{number:1}]},
+        },
+    };
     const github = {rest: {
         pulls: {get: async () => ({data: pr})},
         issues: {listComments: () => {}},
-        repos: {createCommitStatus: async status => console.log(JSON.stringify(status))}
+        repos: {
+            getBranch: async () => ({data: {commit: {sha: 'b'.repeat(40)}}}),
+            compareCommitsWithBasehead: async () =>
+                ({data:{merge_base_commit:{sha:'b'.repeat(40)}}}),
+            createCommitStatus: async status => console.log(JSON.stringify(status))
+        }
     }, paginate: async () => comments};
-    const core = {setFailed: () => {process.exitCode = 1}};
+    const core = {setFailed: () => {process.exitCode = 1}, setOutput: () => {}};
     """
-    comments = []
+    approvals = []
     for i, reviewer in enumerate(reviewers):
-        record = dict(
-            author_model=builder, reviewer_model=reviewer, head_sha=HEAD, round=1, verdict="APPROVE"
+        entry = dict(
+            author_model=builder,
+            model=reviewer,
+            effort="high",
+            run_sha256=str(i + 2) * 64,
+            head_sha=HEAD,
+            merge_base_sha="b" * 40,
+            round=1,
+            verdict="APPROVE",
         )
         if i == 0:
-            record.update(overrides)
-        body = "<!-- review-bound v1 -->\n```json\n" + json.dumps(record) + "\n```"
-        comments.append(dict(id=i, user={"login": login}, body=body))
-    pr = {"body": f"Built-by: {builder}", "head": {"sha": HEAD}}
+            entry.update(overrides)
+        approvals.append(entry)
+    record = dict(
+        repository="fixture/local",
+        pr=1,
+        base_ref="main",
+        head_sha=HEAD,
+        target_sha="b" * 40,
+        merge_base_sha="b" * 40,
+        runtime_verified=True,
+        mode="REVIEWED",
+        builder=dict(model=builder, effort="high", run_sha256="1" * 64),
+        approvals=approvals,
+    )
+    body = "<!-- review-bound v2 -->\n" + json.dumps(record)
+    comments = [dict(user={"id": 1, "login": login}, body=body)]
+    pr = {"head": {"sha": HEAD}, "base": {"ref": "main"}}
     pr["state"] = "closed" if event == "closed_comment" else "open"
     result = subprocess.run(
         ["node", "-e", harness + "\n(async () => {\n" + script + "\n})();"],

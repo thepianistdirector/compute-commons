@@ -1,8 +1,9 @@
 name: review-bound
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, edited]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
   issue_comment:
     types: [created, edited, deleted]
 
@@ -14,124 +15,16 @@ permissions:
 jobs:
   verify:
     if: >-
-      github.event_name == 'pull_request_target' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request') ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.repository.default_branch }}
-      - name: Verify cross-family review-bound verdict record
+          persist-credentials: false
+      - name: Verify owner evidence on the live head and merge base
         uses: actions/github-script@v7
         with:
           script: |
-            const fs = require('fs');
-            const { owner, repo } = context.repo;
-            const prNumber = context.eventName === 'pull_request_target'
-              ? context.payload.pull_request.number
-              : context.payload.issue.number;
-
-            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: prNumber });
-            // Comments can arrive long after a PR closes. Preserve its historical status.
-            // Check the live state so a reopened PR still gets the full current policy.
-            if (context.eventName === 'issue_comment' && pr.state === 'closed') return;
-            const headSha = pr.head.sha;
-            const setStatus = async (state, description) => {
-              await github.rest.repos.createCommitStatus({
-                owner,
-                repo,
-                sha: headSha,
-                state,
-                context: 'review-bound',
-                description: description.slice(0, 140),
-              });
-            };
-
-            if (!fs.existsSync('.github/review-models.json')) {
-              const msg = 'Missing .github/review-models.json on default branch';
-              await setStatus('failure', msg);
-              core.setFailed(msg);
-              return;
-            }
-
-            const allowlist = JSON.parse(fs.readFileSync('.github/review-models.json', 'utf8')).models || {};
-            const familyFor = (id) => {
-              if (typeof id !== 'string' || !Object.hasOwn(allowlist, id)) return null;
-              const family = allowlist[id];
-              return ['anthropic', 'openai', 'google'].includes(family) ? family : null;
-            };
-            const body = pr.body || '';
-            const builtMatch = body.match(/^Built-by:\s*(\S+)\s*$/m);
-            if (!builtMatch) {
-              await setStatus('failure', 'Missing Built-by:<model> line in PR body');
-              core.setFailed('Missing Built-by:<model> line in PR body');
-              return;
-            }
-            const builtBy = builtMatch[1].trim();
-            const authorFamily = familyFor(builtBy);
-            if (!authorFamily) {
-              await setStatus('failure', `Built-by model not in allowlist: ${builtBy}`);
-              core.setFailed(`Built-by model not in allowlist: ${builtBy}`);
-              return;
-            }
-
-            const comments = await github.paginate(github.rest.issues.listComments, {
-              owner,
-              repo,
-              issue_number: prNumber,
-              per_page: 100,
-            });
-
-            const ownerComments = comments.filter(
-              (c) => c.user && c.user.login === owner && typeof c.body === 'string' && c.body.startsWith('<!-- review-bound v1 -->')
-            );
-
-            const validApprovers = new Set();
-            const errors = [];
-            for (const c of ownerComments) {
-              const m = c.body.match(/```json\s*\n([\s\S]*?)\n```/);
-              if (!m) continue;
-              let rec;
-              try {
-                rec = JSON.parse(m[1]);
-              } catch (e) {
-                continue;
-              }
-              if (rec.head_sha !== headSha) continue;
-              if (rec.verdict !== 'APPROVE' || !(Number(rec.round) >= 1)) {
-                errors.push(`Comment ${c.id} not APPROVE round>=1`);
-                continue;
-              }
-              if (rec.author_model !== builtBy) {
-                errors.push(`Comment ${c.id} author_model mismatch`);
-                continue;
-              }
-              const reviewerFamily = familyFor(rec.reviewer_model);
-              if (!reviewerFamily) {
-                errors.push(`Comment ${c.id} reviewer_model must be an allowlisted string`);
-                continue;
-              }
-              if (reviewerFamily === authorFamily) {
-                errors.push(`Comment ${c.id} same-family reviewer (${reviewerFamily})`);
-                continue;
-              }
-              validApprovers.add(reviewerFamily);
-            }
-
-            if (errors.length > 0) {
-              await setStatus('failure', errors[0]);
-              core.setFailed(errors.join('; '));
-              return;
-            }
-
-            if (validApprovers.size >= 2) {
-              const families = Array.from(validApprovers).sort().join(' + ');
-              await setStatus('success', `Approved on head by 2 cross-family reviewers (${families})`);
-              return;
-            }
-
-            const msg = validApprovers.size === 1
-              ? `1 of 2 cross-family APPROVEs on head (${Array.from(validApprovers)[0]})`
-              : 'Awaiting 2 cross-family APPROVE verdicts on current head';
-            await setStatus('failure', msg);
-            core.setFailed(msg);
+            await require('./scripts/review_bound.cjs').run({github, context, core});
