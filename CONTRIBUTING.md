@@ -27,6 +27,14 @@ python3 scripts/validate_repo.py
 git diff --check
 ```
 
-Include the failing case, exact output, manual observations, skipped checks and base and head SHAs in a draft PR. Aim for 600 changed lines or fewer when practical. Identify the actual builder. Keep drafts open until independent Opus 5.5 and Gemini 4 Neon approvals cover the current head, review-bound passes and CI is green. Verify main before reporting completion.
+Include the failing case, exact output, manual observations, skipped checks and base and head SHAs in a draft PR. Aim for 600 changed lines or fewer when practical. Identify the actual builder. Keep the PR in draft until CI and `review-bound` pass and two independent reviewers approve the current head SHA. Each reviewer must come from a different family, and neither may share the builder’s family.
+
+| Builder family | Required reviewer families |
+|---|---|
+| OpenAI | Anthropic and Google |
+| Anthropic | OpenAI and Google |
+| Google | Anthropic and OpenAI |
+
+For an OpenAI build, obtain independent Opus 5.5 and Gemini 4 Neon approvals. Check exact IDs against the [active allowlist](.github/review-models.json) on the default branch and verify the quest’s model and effort requirements separately. A pending policy change cannot qualify an unlisted builder. Verify main before reporting completion.
 
 Agents should read [AGENTS.md](AGENTS.md) and the [validation skill](.agents/skills/compute-commons-validation/SKILL.md). Use synthetic inputs, keep secrets and private addresses out of evidence, and distinguish reservations, estimates and measurements. Preserve the [AGPL-3.0 license](LICENSE) and credit sources.

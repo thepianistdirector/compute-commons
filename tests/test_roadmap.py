@@ -70,3 +70,13 @@ def test_quickstart_does_not_switch_to_unmerged_branches():
         assert "git fetch origin" not in page
         assert "refs/pull/" not in page
     assert "Main remains at" not in (ROOT / "PROGRESS.md").read_text()
+
+
+def test_review_instructions_cover_each_builder_family():
+    instructions = (ROOT / "CONTRIBUTING.md").read_text()
+    for builder, reviewers in [
+        ("OpenAI", "Anthropic and Google"),
+        ("Anthropic", "OpenAI and Google"),
+        ("Google", "Anthropic and OpenAI"),
+    ]:
+        assert f"| {builder} | {reviewers} |" in instructions
