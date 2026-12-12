@@ -321,3 +321,32 @@ def test_http_ids_remain_addressable_and_conflicts_are_visible(client):
         prefix = "/nodes/linux-rtx4090-box" if action == "complete" else ""
         assert post(f"{prefix}/jobs/{name}/{action}", {})[0] == 200
         assert cp.list_nodes()[0]["active_jobs"] == 0
+
+
+@pytest.mark.parametrize("external_jobs,external_gib", [(2, 1), (1, 18)])
+def test_conflict_blocks_admission_until_a_consistent_registration(external_jobs, external_gib):
+    from dataclasses import replace
+
+    node = _load_node("linux-rtx4090-box.json")
+    node = replace(node, policy=replace(node.policy, max_concurrent_jobs=2))
+    job = _load_workload("batch-embeddings.json")
+    cp = ControlPlane({node.node_id: "demo"})
+    cp.register_node("demo", node)
+    first = cp.submit_job(job)
+    assert first.status == JobStatus.ASSIGNED
+    busy = replace(node, active_jobs=external_jobs, allocated_memory_gib=external_gib)
+    with pytest.raises(PermissionError):
+        cp.register_node("wrong", busy)
+    assert cp.list_nodes()[0]["policy"]["accepting_jobs"]
+    with pytest.raises(ValueError, match="reservations"):
+        cp.register_node("demo", busy)
+    assert cp.submit_job(replace(job, job_id="second")).status == JobStatus.REJECTED
+    assert cp.get_job(job.job_id) == first
+    assert cp.list_nodes()[0]["capacity_conflict"]
+    assert not cp.heartbeat("demo", node.node_id, accepting_jobs=True).policy.accepting_jobs
+    cp.cancel_job(job.job_id)
+    assert cp.list_nodes()[0]["allocated_memory_gib"] == 0
+    assert cp.submit_job(replace(job, job_id="third")).status == JobStatus.REJECTED
+    cp.register_node("demo", node)
+    assert not cp.list_nodes()[0]["capacity_conflict"]
+    assert cp.submit_job(replace(job, job_id="fourth")).status == JobStatus.ASSIGNED

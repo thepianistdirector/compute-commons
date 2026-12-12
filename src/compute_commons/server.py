@@ -1,4 +1,8 @@
-"""Loopback rehearsal only. Node writes use bearer auth. Local job clients are trusted."""
+"""Loopback rehearsal only. Node writes use bearer auth. Local job clients are trusted.
+
+Use http://127.0.0.1:<port> for POST requests. The Host header must match
+that literal address and port. A localhost alias is refused.
+"""
 
 from __future__ import annotations
 

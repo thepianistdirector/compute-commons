@@ -35,6 +35,7 @@ class JobStatus(StrEnum):
 class RegisteredNode:
     capabilities: NodeCapabilities
     last_heartbeat: float
+    capacity_conflict: bool = False
 
 
 @dataclass(frozen=True)
@@ -113,7 +114,8 @@ class ControlPlane:
         """Report external occupancy only. Returned snapshots include our reservations.
 
         Registration replaces the external report, never the live job ledger.
-        Do not echo aggregate snapshots back as external load.
+        Do not echo aggregate snapshots back as external load. A conflicting
+        report suspends new placements until a consistent registration arrives.
         """
         with self._lock:
             self._authenticate(token, capabilities.node_id)
@@ -132,6 +134,15 @@ class ControlPlane:
                 capabilities.active_jobs > capabilities.policy.max_concurrent_jobs
                 or capabilities.allocated_memory_gib > capabilities.memory.available_gib
             ):
+                # Keep the ledger for completion and cancellation. The previous
+                # capacity is no longer a safe basis for new assignments.
+                previous = self._nodes.get(capabilities.node_id)
+                if previous is not None:
+                    previous.capacity_conflict = True
+                    caps = previous.capabilities
+                    previous.capabilities = replace(
+                        caps, policy=replace(caps.policy, accepting_jobs=False)
+                    )
                 raise ValueError("Node limits cannot cover existing reservations")
             self._nodes[capabilities.node_id] = RegisteredNode(
                 capabilities=capabilities,
@@ -151,7 +162,7 @@ class ControlPlane:
             reg = self._nodes.get(node_id)
             if reg is None:
                 raise KeyError(f"Node '{node_id}' is not registered")
-            if accepting_jobs is not None:
+            if accepting_jobs is not None and not reg.capacity_conflict:
                 reg.capabilities = replace(
                     reg.capabilities,
                     policy=replace(reg.capabilities.policy, accepting_jobs=accepting_jobs),
@@ -170,6 +181,7 @@ class ControlPlane:
                 reg = self._nodes[node_id]
                 entry = reg.capabilities.to_dict()
                 entry["online"] = self._is_online(reg, now)
+                entry["capacity_conflict"] = reg.capacity_conflict
                 entry["heartbeat_age_seconds"] = round(max(0.0, now - reg.last_heartbeat), 3)
                 items.append(entry)
             return items
