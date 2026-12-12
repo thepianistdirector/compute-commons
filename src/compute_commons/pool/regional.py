@@ -2,6 +2,7 @@
 
 from collections import Counter
 from copy import deepcopy
+from dataclasses import replace
 
 from .loan import Trial, replay, verify
 from .plan import Request, _number, compare, inspect
@@ -32,7 +33,15 @@ def _day(spec, day, protection):
         node["energy_j"] -= competing
 
     job = Request.parse(raw)
-    single = compare(job, inspect(job))["fastest_single"]
+    # A tile ending exactly at withdrawal is still accepted, as in loan.replay.
+    baseline = replace(
+        job,
+        nodes=[
+            replace(n, stop_s=min(n.stop_s, trace["revoke_s"])) if n.name == trace["node"] else n
+            for n in job.nodes
+        ],
+    )
+    single = compare(baseline, inspect(baseline))["fastest_single"]
     run = replay(trace)
     checked = verify(dict(trial=trace, school=run["school"], owner=run["owner"]))
     spent = Counter()

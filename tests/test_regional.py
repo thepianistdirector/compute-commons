@@ -64,3 +64,16 @@ def test_single_host_counterfactual_is_checked(drill):
 def test_invalid_trace_is_rejected(drill, change):
     with pytest.raises(ValueError):
         operate("regional.drill", drill | change)
+
+
+@pytest.mark.parametrize("withdrawal,finish,gain", [(7, 12, True), (10, 10, False)])
+def test_single_slot_faces_the_same_withdrawal(drill, withdrawal, finish, gain):
+    drill.update(days=1, shortage_days=[], competing_j=0)
+    trial = drill["trial"]
+    trial["revoke_s"] = withdrawal
+    request = trial["request"]
+    request.update(nodes=request["nodes"][:2], parts=2, deadline_s=10)
+    day = operate("regional.drill", drill)["unreserved"]["days"][0]
+    assert day["shared_finish_s"] == 6
+    assert day["single_finish_s"] == finish
+    assert day["newly_on_time"] is gain
