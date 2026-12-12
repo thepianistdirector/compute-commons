@@ -49,3 +49,16 @@ def test_scope_and_wave_constraints():
             assert "LICENSE" in card["prohibited_paths"]
             assert not set(card["prohibited_paths"]).intersection(card["scope_paths"])
             assert card["revision_id"].startswith("trev_")
+
+
+def test_deadlines_and_extensions_survive_a_roadmap_edit():
+    roadmap = read("roadmap.json")
+    page = (ROOT / "ROADMAP.md").read_text()
+    assert roadmap["vision"] in page
+    assert any("2036" in horizon["summary"] for horizon in roadmap["horizons"])
+    extensions = (ROOT / "docs" / "international.md").read_text()
+    for i in range(1, 7):
+        assert extensions.count(f"### {i} · ") == 1
+    for command in ("allocation.propose", "loan.verify", "regional.drill"):
+        assert f"compute_commons.pool {command}" in extensions
+    assert "2036" in (ROOT / "README.md").read_text()

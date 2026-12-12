@@ -1,5 +1,9 @@
 # Compute Commons progress
 
+## December 12, 2026 · simulation drafts
+
+Main remains at 00b8bbc. [The school walkthrough](docs/international.md) links a stack of seven proposed changes. They test planning, replay, offline review, advice, shared interfaces, a browser and a quota comparison. Their results describe one synthetic scenario. None of these drafts delivers a published quest or changes its claim.
+
 ## December 11, 2026 · main at 00b8bbc
 
 [PR #13](https://github.com/thepianistdirector/compute-commons/pull/13) delivered CC-Q01. Its two sample nodes and three jobs support file-based admission. The baseline suite passed 20 tests. No worker, benchmark or queue has merged at this revision. The [tracker](https://github.com/thepianistdirector/compute-commons/issues/1) and initial issues record intent.

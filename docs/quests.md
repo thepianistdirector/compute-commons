@@ -4,6 +4,15 @@ The first column groups six demo dates. Read dependencies as CC-Q numbers, inclu
 
 Each link opens the public task. Find the same key in the [review cards](../tanduna/quests.json) for scope, exclusions, acceptance checks, commands and manual evidence. These are planned checks. Many paths and commands only exist after implementation. Each row is a separate review.
 
+For related simulator tests, use the [six school exercises](international.md). A passing exercise leaves every published task and its review requirements intact.
+
+## Which evidence counts?
+
+- **Timing (CC-Q03)** measures local CPU stubs. The draft replay illustrates who starts next.
+- **Fairness (CC-Q87)** checks B’s wait and weighted starts on a simulated clock. Preserve recent usage across a controller restart.
+- **Recovery (CC-Q06)** requires worker interruption traces, including a rejected late result and a job that cannot retry. Report detection time against the lease plus one heartbeat.
+- **Two-lab reconciliation (Q4)** needs audit events (CC-Q72), withdrawal (CC-Q77), attempt records (CC-Q06) and usage (CC-Q78). These are inputs. No current quest covers the disconnected loan and independent ledger comparison.
+
 | Demo | Task | Outcome | Needs | First check |
 |---|---|---|---|---|
 | 1 | [CC-Q02](https://tanduna.com/projects/compute-commons/quests/tsk_e75adf4be3d3cbea8b1f5575ce370afb) | Find a home for a batch on four different machines | — | Load a fourth node and assert a memory refusal as well as a successful batch. |
