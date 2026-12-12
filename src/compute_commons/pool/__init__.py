@@ -1,0 +1,23 @@
+"""Local decision support for a school batch. No worker or network access."""
+
+from .plan import Request, compare, inspect
+
+OPERATIONS = ("capacity.inspect", "job.simulate", "allocation.propose")
+
+
+def operate(operation: str, request: dict) -> dict:
+    if operation not in OPERATIONS:
+        raise ValueError("Unknown operation")
+    job = Request.parse(request)
+    graph = inspect(job)
+    data = dict(mode="simulation", nodes=graph, deadline_s=job.deadline_s)
+    if operation != "capacity.inspect":
+        data.update(compare(job, graph))
+    if operation == "allocation.propose":
+        for key in ("local", "fastest_single", "pool"):
+            if data[key]["meets_deadline"]:
+                data["choice"] = key
+                break
+        else:
+            data["choice"] = "defer"
+    return data
