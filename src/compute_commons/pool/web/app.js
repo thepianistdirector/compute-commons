@@ -2,7 +2,7 @@
 const el = id => document.getElementById(id);
 const put = (id, value) => { el(id).textContent = value; };
 const seconds = n => n == null ? "—" : n + " s";
-let returned, source, generation = 0, advice, selected, receipt;
+let returned, source, generation = 0, previewId = 0, advice, selected, receipt, scope;
 
 async function call(name, data) {
   const response = await fetch("/v1/" + name, {
@@ -75,11 +75,18 @@ function draw(report, run, interrupted) {
 
 async function refresh() {
   const id = ++generation;
+  selected = receipt = advice = returned = scope = undefined;
+  for (const key of ["local", "best", "finish"]) put(key, "–");
+  for (const key of ["timeline", "summary", "settlement", "note", "rows", "advice"]) put(key, "");
+  for (const node of source.nodes) put("reason-" + node.name, "");
+  el("verdict").classList.remove("late");
+  put("status", "Comparing slots…");
   for (const button of ["download","use","export"]) el(button).disabled = true;
   put("error", "");
   put("review", "");
   el("apply").disabled = el("returned").disabled = true;
   if (!el("deadline").checkValidity()) {
+    put("status", "No current plan");
     put("error", "Choose a whole deadline between 1 and 120 seconds.");
     return;
   }
@@ -100,6 +107,7 @@ async function refresh() {
     ]);
     if (id !== generation) return;
     selected = subset;
+    scope = {request, include};
     receipt = run ? {trial,school:run.school,owner:run.owner} : report;
     advice = suggestion;
     for (const [name, node] of Object.entries(graph.nodes)) {
@@ -116,7 +124,10 @@ async function refresh() {
     draw(report, run || {...report.pool,owner:report.pool.parts.map(a => ({
       ...a,attempt:1,outcome:"planned"}))},interrupted);
   } catch (error) {
-    if (id === generation) put("error", error.message);
+    if (id === generation) {
+      put("status", "No current plan");
+      put("error", error.message);
+    }
   }
 }
 
@@ -142,22 +153,23 @@ async function start() {
     label.append(field, node.name + " · " + (["cpu","gpu"].includes(node.kind) ? node.kind.toUpperCase() : node.kind), reason);
     el("profiles").append(label);
   }
+  el("deadline").addEventListener("input", refresh);
   document.addEventListener("change", event => {
-    if (event.target !== el("returned")) refresh();
+    if (event.target !== el("returned") && event.target !== el("deadline")) refresh();
   });
   el("returned").onchange = async event => {
     const file = event.target.files[0];
     event.target.value = "";
-    if (!file) return;
-    const id = ++generation;
+    if (!file || !scope || el("returned").disabled) return;
+    const id = ++previewId;
+    const current = scope;
+    put("review", "Checking proposal…");
     el("apply").disabled = true;
     try {
       if (file.size > 65536) throw Error();
       const proposal = JSON.parse(await file.text());
-      const preview = await call("advice.preview", {
-        request:selected, include:selected.nodes.map(n => n.name), proposal
-      });
-      if (id !== generation) return;
+      const preview = await call("advice.preview", {...current, proposal});
+      if (id !== previewId || current !== scope) return;
       if (!preview.acceptable) {
         const blocked = Object.keys(preview.refusals);
         put("review", blocked.length ? "Ineligible slots: " + blocked.join(", ") :
@@ -169,7 +181,7 @@ async function start() {
           (preview.remove.join(", ") || "none") + ". Before withdrawal: " + seconds(preview.finish_s));
       el("apply").disabled = false;
     } catch {
-      if (id === generation) put("review", "Invalid or stale proposal. Export the current selection again.");
+      if (id === previewId && current === scope) put("review", "Invalid or stale proposal. Export the current selection again.");
     }
   };
   el("apply").onclick = () => {
@@ -186,7 +198,7 @@ async function start() {
   el("export").onclick = async () => {
     const id = generation;
     try {
-      const brief = await call("brief.export", {request:selected,include:selected.nodes.map(n=>n.name)});
+      const brief = await call("brief.export", scope);
       if (id === generation) save("school-brief.json",brief);
     } catch (error) { put("error",error.message); }
   };
