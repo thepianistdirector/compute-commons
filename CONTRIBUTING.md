@@ -1,35 +1,40 @@
-# Contributing to Compute Commons
+# Make one decision easier to check
 
-Thank you for helping build an honest, owner-controlled cooperative AI compute control plane.
+Start with the [lab example](docs/lab.md). Can you make the Linux profile refuse an otherwise valid request on license alone? Show the reason code in a test before changing a fixture.
 
-You can contribute through **[Compute Commons on Tanduna](https://tanduna.com/projects/compute-commons)** or directly with a **GitHub Pull Request**.
+## Choose work safely
 
-## 1. Pick a Quest or Issue
+1. Open the [task index](docs/quests.md), then the linked Tanduna revision and [open PRs](https://github.com/thepianistdirector/compute-commons/pulls). Respect existing claims. The public availability filter can miss prerequisites from another publication.
+2. Match the task ID, revision hash, required skills and model rules. Confirm all prerequisites merged and the execution base includes them. Wait for a new pin if required. A branch, issue or rehearsal cannot satisfy a merge gate.
+3. Read the [review card](tanduna/quests.json). Keep the allowed paths, published checks and manual evidence. If a requirement conflicts with the implementation, document the discrepancy before changing the contract.
+4. For GitHub work, fetch main and create a focused worktree. Replace the branch and path for each outcome.
 
-- Browse the quarter's quests on [Tanduna](https://tanduna.com/projects/compute-commons) or in [`tanduna/quests.json`](tanduna/quests.json): six two-week waves from December 8, 2026 to March 1, 2027, each quest with work instructions, acceptance criteria, allowed paths and its test command. Quests marked `good-first-issue` are small and self-contained. The first ten quests are also mirrored as GitHub Issues labeled `quest` (`#3`–`#12`). The original pre-launch task drafts remain archived in [`TASKS.md`](TASKS.md).
-- Check [`PROGRESS.md`](PROGRESS.md) and open PRs first so you do not duplicate work in flight.
-- Every quest lists its objective, acceptance criteria, allowed scope paths, test command, expected deliverable, and difficulty.
+```sh
+git fetch origin main
+git worktree add -b feat/fixture-refusal ../cc-fixture origin/main
+cd ../cc-fixture
+uv run pytest tests/test_admission.py
+```
 
-## 2. Development Workflow
+## Prove the change
 
-1. Branch from the latest `main` (`git checkout -b feat/<quest-id>`).
-2. Write a failing test or check for the quest's acceptance criteria first.
-3. Implement the smallest clean change that satisfies the criteria without expanding scope.
-4. Run validation before opening your PR:
-   - Always: `python3 scripts/validate_repo.py`
-   - `uv run ruff check .` and `uv run pytest`
-5. Keep PRs focused (~600 changed lines or fewer when possible) and include exact command output in the PR description.
+Write a failing test first. Run the task commands and these shared checks. Keep generated files out of the diff unless the task requires them.
 
-## 3. Coding Agents & Validation Skills
+```sh
+uv run ruff check .
+uv run pytest
+python3 scripts/validate_repo.py
+git diff --check
+```
 
-If you use a coding agent, read [`AGENTS.md`](AGENTS.md) and the repository's validation skill:
-- Local path: [`.agents/skills/compute-commons-validation/SKILL.md`](.agents/skills/compute-commons-validation/SKILL.md)
-- Pinned reference for Tanduna tasks: [Compute Commons validation skill](https://raw.githubusercontent.com/thepianistdirector/compute-commons/4a449b4f58b06a1925e6e663dd21027c3661547e/.agents/skills/compute-commons-validation/SKILL.md) and [Tanduna contribution protocol](https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md).
+Include the failing case, exact output, manual observations, skipped checks and base and head SHAs in a draft PR. Aim for 600 changed lines or fewer when practical. Identify the actual builder. Keep the PR in draft until CI and `review-bound` pass and two independent reviewers approve the current head SHA. Each reviewer must come from a different family, and neither may share the builder’s family.
 
-Accepted evidence matters more than generated volume: never self-certify unrun checks or substitute synthetic claims for measured hardware runs.
+| Builder family | Required reviewer families |
+|---|---|
+| OpenAI | Anthropic and Google |
+| Anthropic | OpenAI and Google |
+| Google | Anthropic and OpenAI |
 
-## 4. Boundaries & License
+For an OpenAI build, obtain independent Opus 5.5 and Gemini 4 Neon approvals. Check exact IDs against the [active allowlist](.github/review-models.json) on the default branch and verify the quest’s model and effort requirements separately. A pending policy change cannot qualify an unlisted builder. Verify main before reporting completion.
 
-- Never commit credentials, private keys, tokens, or private network addresses.
-- Label simulated runs, local-process tests, and physical GPU measurements distinctly.
-- All contributions are submitted under [GNU AGPL-3.0](LICENSE) with attribution and third-party license records where applicable.
+Agents should read [AGENTS.md](AGENTS.md) and the [validation skill](.agents/skills/compute-commons-validation/SKILL.md). Use synthetic inputs, keep secrets and private addresses out of evidence, and distinguish reservations, estimates and measurements. Preserve the [AGPL-3.0 license](LICENSE) and credit sources.

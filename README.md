@@ -1,68 +1,44 @@
 # Compute Commons
 
-**Run your lab's AI work on the computers you already own.**
+**Which job gets the last machine?** A lab has two idle computers. One team queues a night of evaluations. A machine disappears just as a second team needs a short run.
 
-![Lab machines of different kinds joined into one shared pool (illustration)](docs/assets/tanduna/cover.png)
+The file-based check below shows where each job fits and explains each refusal. The project aims for a fair queue with a receipt for each attempt, so both teams can tell who got a turn and how much work was lost.
 
-Research groups, university labs and small teams usually own a mix of machines: Apple Silicon Macs, Linux workstations, a GPU box or two. Most of the day those machines sit idle on separate desks, while the same team pays a cloud provider to run its AI models and sends its data off-site to do it. Compute Commons is free, open-source software being built to join those machines into one shared pool. The pool will check that a job fits before it uses any machine, refuse with a clear reason when nothing fits, give a machine back the moment its owner needs it, and report honestly whether pooling was faster than one machine alone. Today the first piece works: `compute-commons check-fit` tells you which of your machines can take a job, and why the others cannot.
+[Try a placement](#try-it) · [Read the lab example](docs/lab.md) · [Find a first test](docs/quests.md) · [Tanduna](https://tanduna.com/projects/compute-commons)
 
-## Who it is for
+## Try it
 
-- **Labs and small teams** with a few to a few dozen owned machines who want to run open models (chat, embeddings, evaluation batches, later fine-tuning) without renting cloud GPUs or sending private data away.
-- **Owners of individual machines** who are happy to share spare capacity as long as they stay in control: when, what, and how much.
-- **Contributors** who want to build practical infrastructure for science and small teams.
-
-## What works today
-
-- **Machine and job description files:** a format for describing a machine (memory, chip, installed AI runtimes, the owner's sharing rules) and a job (memory needed, runtime, model license, data rules).
-- **A fit check:** `compute-commons check-fit` says which machine can take a job and, for every machine that cannot, the exact reason (not enough memory, wrong runtime, license not allowed, owner not sharing, and so on).
+Use Python 3.11+ and uv. If you already have a checkout, run the last command at its root.
 
 ```sh
+git clone https://github.com/thepianistdirector/compute-commons.git
+cd compute-commons
 uv run compute-commons check-fit \
   --node fixtures/nodes/mac-studio-m2.json \
   --node fixtures/nodes/linux-rtx4090-box.json \
   --workload fixtures/workloads/inference-llama3-8b.json
 ```
 
-## Where it is going, in pictures
+Expect `ADMITTED job 'ref-inference-llama3-8b' -> node 'mac-studio-m2'`. The Mac offers 52 GiB and the request needs 8 GiB. Linux has enough memory too, but lacks Ollama and its owner has not allowed this license.
 
-These are illustrations of the planned product, not screenshots.
+Append `--json` to inspect the decision. Try `incompatible-70b-cuda.json` in the same workload directory. Both machines refuse it and the command exits 2. A fit check reads files only. It neither reserves memory nor runs a model.
 
-| An owner takes a laptop back; its job moves on | One job checked against five machines | The pool at a glance |
-|---|---|---|
-| ![An owner reclaims a laptop and its task moves to a tower](docs/assets/tanduna/scene-reclaim.png) | ![A job accepted by two machines and refused by three](docs/assets/tanduna/diagram-admission.png) | ![Pool dashboard mock with machine tiles and capacity bars](docs/assets/tanduna/interface-pool.png) |
+## Can a school finish before class?
 
-## What does not exist yet
+In the [worked school example](docs/international.md), a batch has a 20-second deadline. The CPU needs 48 simulated seconds and the fastest single offer needs 34. Four machines together finish in 15 including transfers. The phone stays out because of heat, battery and a metered connection. Follow the retry after the GPU owner withdraws. These are simulation inputs and results.
 
-There is no networked pool yet. Machines cannot join over the network, jobs cannot run remotely, and nothing measures speed on real hardware. Building that is the plan for the next three months. By March 1, 2027 we aim to ship a 0.2 release with which two machines on a LAN or Tailscale run and cancel real inference and batch jobs, owners can reclaim their machine at any moment, and a benchmark tells you honestly whether the pool helped.
+The [2036 goal](ROADMAP.md) is a way for schools, labs and businesses to share spare capacity across borders. Owners choose the limits. A small borrower can check its share even during a shortage. These examples use invented profiles and costs.
 
-## Roadmap at a glance
+## Give the second team a turn
 
-- **Next 3 months (Dec 2026 to early Mar 2027):** a two-machine pool you can install, with honest refusals, owner control and measured speed. The work is split into six two-week waves of quests.
-- **12 months:** pools of 10 to 50 machines that survive crashes, keep sensitive data on approved machines, fine-tune models across mixed hardware and share spare capacity with a partner lab.
-- **3 years:** the usual way labs run their everyday AI work on hardware they own.
-- **5 years:** a shared commons of research computing that institutions run together.
+Follow the [lab queue on paper](docs/lab.md). Team B starts at tick 2 and A retries at tick 3. Count the lost work as well as the useful work. Ticks illustrate turn order. Recovery time needs separate observations of interruption, loss detection and restart.
 
-The full plan is in [`ROADMAP.md`](ROADMAP.md).
+![Illustration of an owner reclaiming a laptop during a shared run](docs/assets/tanduna/scene-reclaim.jpg)
 
-## How to help
+*Design illustration.* The [six demos](ROADMAP.md) work toward owner withdrawal, safe retries and evidence of fair service. The file check alone cannot demonstrate live execution, checkpoint recovery or physical performance.
 
-1. **Pick a quest.** Each quest is a small, self-contained task with acceptance criteria, the files it may change and the test command. You can find them on [Tanduna](https://tanduna.com/projects/compute-commons) and in [`tanduna/quests.json`](tanduna/quests.json). Quests marked `good-first-issue` need no prior knowledge of the code.
-2. **Read** [`CONTRIBUTING.md`](CONTRIBUTING.md) (and [`AGENTS.md`](AGENTS.md) if you work with a coding agent).
-3. **Write the failing test first**, make the smallest change that passes it, and open a pull request with the exact output of:
+**First contribution** · Check [CC-Q02](https://github.com/thepianistdirector/compute-commons/issues/4) and [open PRs](https://github.com/thepianistdirector/compute-commons/pulls). In a test copy of the Linux profile, allow the requested license. Verify that the license refusal disappears while the runtime refusal remains. [Contribution guide](CONTRIBUTING.md) · [Progress](PROGRESS.md)
 
-```sh
-uv run ruff check . && uv run pytest && python3 scripts/validate_repo.py
-```
+Only share machines with the owner's consent. Subscription sharing, pooled credentials and a public paid marketplace are out of scope.
 
-Hardware reports help too. If you own an Apple Silicon Mac or a Linux GPU box, recorded probe output and real benchmark runs are valuable. Label every number as measured or estimated.
-
-## Boundaries
-
-- **Never in scope:** pooling consumer AI subscriptions or other people's credentials, a public paid compute marketplace, or using any machine without its owner's consent.
-- **Honesty rule:** every speed claim is measured against a single machine and labeled as real hardware or a local simulation. We publish slowdowns as plainly as speedups.
-- Related work we learn from: [exo](https://github.com/exo-explore/exo). This is a reference only, not an endorsement or partnership.
-
-## License
-
-[GNU AGPL-3.0](LICENSE). Image credits and prompts: [`docs/assets/tanduna/IMAGES.md`](docs/assets/tanduna/IMAGES.md).
+[GNU AGPL-3.0](LICENSE) · [Image provenance](docs/assets/tanduna/IMAGES.md)
