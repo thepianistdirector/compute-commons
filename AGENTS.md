@@ -23,5 +23,6 @@
 - **CI runners:** This repository is public, so GitHub Actions uses GitHub's free hosted runners (`runs-on: ubuntu-latest`), not InstaBox (`owner: 2026-12-08-compute-commons-compute-commons-ci-runners-f5c704`). Run builds and tests in CI instead of on the Mac.
 - Baseline validation: `python3 scripts/validate_repo.py`
 - Code checks (once `pyproject.toml` lands in W1): `uv run ruff check . && uv run pytest`
+- For current OpenAI builds and reviews, use exactly `gpt-6.3-astra` at high effort or higher. Verify effort separately because `review-bound` has no effort field. Preserve original model attribution on historical records.
 - Every change lands via one focused branch + worktree + PR with a failing test first, cross-family review (`review-bound` against `.github/review-models.json`), and green CI.
 - Never commit secrets, credentials, or private host addresses. Preserve verbatim `LICENSE` (`AGPL-3.0`).
