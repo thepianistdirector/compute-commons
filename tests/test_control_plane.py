@@ -340,7 +340,12 @@ def test_conflict_blocks_admission_until_a_consistent_registration(external_jobs
     assert cp.list_nodes()[0]["policy"]["accepting_jobs"]
     with pytest.raises(ValueError, match="reservations"):
         cp.register_node("demo", busy)
-    assert cp.submit_job(replace(job, job_id="second")).status == JobStatus.REJECTED
+    refused = cp.submit_job(replace(job, job_id="second"))
+    assert refused.status == JobStatus.REJECTED
+    receipt = refused.to_dict()
+    reasons = receipt["placement_decisions"][0]["reasons"]
+    assert [reason["code"] for reason in reasons] == ["capacity_conflict"]
+    assert receipt["capacity_conflict_nodes"] == [node.node_id]
     assert cp.get_job(job.job_id) == first
     assert cp.list_nodes()[0]["capacity_conflict"]
     assert not cp.heartbeat("demo", node.node_id, accepting_jobs=True).policy.accepting_jobs
@@ -349,4 +354,22 @@ def test_conflict_blocks_admission_until_a_consistent_registration(external_jobs
     assert cp.submit_job(replace(job, job_id="third")).status == JobStatus.REJECTED
     cp.register_node("demo", node)
     assert not cp.list_nodes()[0]["capacity_conflict"]
+    assert cp.get_job("second").to_dict() == receipt
     assert cp.submit_job(replace(job, job_id="fourth")).status == JobStatus.ASSIGNED
+
+
+def test_capacity_conflict_preserves_independent_reasons():
+    from dataclasses import replace
+
+    now = [0]
+    cp = ControlPlane({"linux-rtx4090-box": "demo"}, clock=lambda: now[0])
+    node = _load_node("linux-rtx4090-box.json")
+    cp.register_node("demo", node)
+    with pytest.raises(ValueError, match="reservations"):
+        cp.register_node("demo", replace(node, allocated_memory_gib=24))
+    cp.withdraw_node("demo", node.node_id)
+    now[0] = 60
+    refused = cp.submit_job(_load_workload("inference-llama3-8b.json")).to_dict()
+    reasons = {r["code"] for r in refused["placement_decisions"][0]["reasons"]}
+    expected = {"capacity_conflict", "node_withdrawn", "runtime_unsupported", "stale_heartbeat"}
+    assert expected <= reasons

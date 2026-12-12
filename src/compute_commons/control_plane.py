@@ -40,7 +40,7 @@ class RegisteredNode:
 
 @dataclass(frozen=True)
 class JobRecord:
-    """Static decisions and registry liveness are separate until serialization."""
+    """Capture registry exclusions at placement, independent of later node reports."""
 
     job_id: str
     workload: WorkloadSpec
@@ -52,10 +52,20 @@ class JobRecord:
     updated_at: float
     result: dict[str, Any] | None = None
     error: str | None = None
+    capacity_conflict_nodes: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         decisions = [d.to_dict() for d in self.placement_decisions]
         for decision in decisions:
+            if decision["node_id"] in self.capacity_conflict_nodes:
+                decision["reasons"].insert(
+                    0,
+                    {
+                        "code": "capacity_conflict",
+                        "message": "Reported load and reservations exceed node limits. "
+                        "Register consistent capacity before accepting more jobs.",
+                    },
+                )
             if decision["node_id"] in self.stale_nodes:
                 decision["reasons"].insert(
                     0,
@@ -71,6 +81,7 @@ class JobRecord:
             "assigned_node_id": self.assigned_node_id,
             "placement_decisions": decisions,
             "stale_nodes": list(self.stale_nodes),
+            "capacity_conflict_nodes": list(self.capacity_conflict_nodes),
             "created_at": self.created_at,
             "updated_at": self.updated_at,
             "result": self.result,
@@ -139,10 +150,6 @@ class ControlPlane:
                 previous = self._nodes.get(capabilities.node_id)
                 if previous is not None:
                     previous.capacity_conflict = True
-                    caps = previous.capabilities
-                    previous.capabilities = replace(
-                        caps, policy=replace(caps.policy, accepting_jobs=False)
-                    )
                 raise ValueError("Node limits cannot cover existing reservations")
             self._nodes[capabilities.node_id] = RegisteredNode(
                 capabilities=capabilities,
@@ -157,17 +164,26 @@ class ControlPlane:
         *,
         accepting_jobs: bool | None = None,
     ) -> NodeCapabilities:
+        """Record owner intent and return effective availability.
+
+        A heartbeat cannot resolve an occupancy conflict. See list_nodes for the
+        owner policy and capacity_conflict flag. Register a consistent report to resume.
+        """
         with self._lock:
             self._authenticate(token, node_id)
             reg = self._nodes.get(node_id)
             if reg is None:
                 raise KeyError(f"Node '{node_id}' is not registered")
-            if accepting_jobs is not None and not reg.capacity_conflict:
+            if accepting_jobs is not None:
                 reg.capabilities = replace(
                     reg.capabilities,
                     policy=replace(reg.capabilities.policy, accepting_jobs=accepting_jobs),
                 )
             reg.last_heartbeat = self._clock()
+            # Report effective availability without changing the owner's intent.
+            if reg.capacity_conflict:
+                caps = reg.capabilities
+                return replace(caps, policy=replace(caps.policy, accepting_jobs=False))
             return reg.capabilities
 
     def withdraw_node(self, token: str | None, node_id: str) -> NodeCapabilities:
@@ -193,13 +209,23 @@ class ControlPlane:
             now = self._clock()
 
             online = []
+            excluded = []
             stale = []
-            for reg in self._nodes.values():
-                (online if self._is_online(reg, now) else stale).append(reg.capabilities)
+            conflicts = []
+            for node_id, reg in self._nodes.items():
+                expired = not self._is_online(reg, now)
+                if expired:
+                    stale.append(node_id)
+                if reg.capacity_conflict:
+                    conflicts.append(node_id)
+                if expired or reg.capacity_conflict:
+                    excluded.append(reg.capabilities)
+                else:
+                    online.append(reg.capabilities)
             pool = evaluate_pool(online, workload)
             decisions = list(pool.decisions)
-            for node in stale:
-                # Preserve static refusal causes. Liveness belongs to the registry.
+            for node in excluded:
+                # Snapshot owner and workload reasons independently of registry state.
                 decisions.append(
                     replace(
                         evaluate_admission(node, workload), admitted=False, headroom_memory_gib=0.0
@@ -220,7 +246,8 @@ class ControlPlane:
                 status=JobStatus.ASSIGNED if selected is not None else JobStatus.REJECTED,
                 assigned_node_id=selected,
                 placement_decisions=tuple(sorted(decisions, key=lambda d: d.node_id)),
-                stale_nodes=tuple(node.node_id for node in stale),
+                stale_nodes=tuple(stale),
+                capacity_conflict_nodes=tuple(conflicts),
                 created_at=now,
                 updated_at=now,
             )
