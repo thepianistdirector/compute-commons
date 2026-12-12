@@ -19,6 +19,10 @@ from compute_commons.models import (
 )
 
 
+class DuplicateJob(ValueError):
+    """A job ID identifies one immutable submission, even after rejection."""
+
+
 class JobStatus(StrEnum):
     ASSIGNED = "assigned"
     COMPLETED = "completed"
@@ -35,6 +39,8 @@ class RegisteredNode:
 
 @dataclass(frozen=True)
 class JobRecord:
+    """Static decisions and registry liveness are separate until serialization."""
+
     job_id: str
     workload: WorkloadSpec
     status: JobStatus
@@ -63,6 +69,7 @@ class JobRecord:
             "status": self.status.value,
             "assigned_node_id": self.assigned_node_id,
             "placement_decisions": decisions,
+            "stale_nodes": list(self.stale_nodes),
             "created_at": self.created_at,
             "updated_at": self.updated_at,
             "result": self.result,
@@ -103,17 +110,24 @@ class ControlPlane:
         return (now - reg.last_heartbeat) <= self._heartbeat_ttl
 
     def register_node(self, token: str | None, capabilities: NodeCapabilities) -> NodeCapabilities:
+        """Report external occupancy only. Returned snapshots include our reservations.
+
+        Registration replaces the external report, never the live job ledger.
+        Do not echo aggregate snapshots back as external load.
+        """
         with self._lock:
             self._authenticate(token, capabilities.node_id)
             now = self._clock()
-            existing = self._nodes.get(capabilities.node_id)
-            if existing is not None:
-                # Preserve currently reserved active_jobs and allocated_memory_gib
-                capabilities = replace(
-                    capabilities,
-                    active_jobs=existing.capabilities.active_jobs,
-                    allocated_memory_gib=existing.capabilities.allocated_memory_gib,
-                )
+            reservations = [
+                job.workload.min_memory_gib
+                for job in self._jobs.values()
+                if job.assigned_node_id == capabilities.node_id and job.status == JobStatus.ASSIGNED
+            ]
+            capabilities = replace(
+                capabilities,
+                active_jobs=capabilities.active_jobs + len(reservations),
+                allocated_memory_gib=capabilities.allocated_memory_gib + math.fsum(reservations),
+            )
             if (
                 capabilities.active_jobs > capabilities.policy.max_concurrent_jobs
                 or capabilities.allocated_memory_gib > capabilities.memory.available_gib
@@ -163,7 +177,7 @@ class ControlPlane:
     def submit_job(self, workload: WorkloadSpec) -> JobRecord:
         with self._lock:
             if workload.job_id in self._jobs:
-                raise ValueError(f"Duplicate job_id: {workload.job_id!r}")
+                raise DuplicateJob(f"Duplicate job_id: {workload.job_id!r}")
             now = self._clock()
 
             online = []

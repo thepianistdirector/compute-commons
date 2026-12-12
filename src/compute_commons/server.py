@@ -3,11 +3,18 @@
 from __future__ import annotations
 
 import json
+import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
-from compute_commons.control_plane import ControlPlane, JobStatus
+from compute_commons.control_plane import ControlPlane, DuplicateJob, JobStatus
 from compute_commons.models import NodeCapabilities, WorkloadSpec
+
+
+def _check_id(value: str) -> None:
+    """Only accept unambiguous, bounded HTTP path segments."""
+    if value in {".", ".."} or not re.fullmatch(r"[a-zA-Z0-9._~-]{1,255}", value):
+        raise ValueError("Invalid route ID")
 
 
 def _bearer_token(handler: BaseHTTPRequestHandler) -> str | None:
@@ -73,17 +80,32 @@ class _ControlPlaneHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802
         cp = self.server.control_plane
         path = self.path.split("?", 1)[0].rstrip("/") or "/"
+        host = f"127.0.0.1:{self.server.server_port}"
+        if self.headers.get_all("Host") != [host] or self.headers.get_all("Origin") not in (
+            None,
+            [f"http://{host}"],
+        ):
+            self._send_json(403, {"error": "loopback_only"})
+            return
+        if (
+            self.headers.get_content_type() != "application/json"
+            or len(self.headers.get_all("Content-Type", [])) != 1
+        ):
+            self._send_json(415, {"error": "expected_json"})
+            return
         token = _bearer_token(self)
         try:
             body = self._read_json()
             if path == "/nodes/register":
                 caps = NodeCapabilities.from_dict(body)
+                _check_id(caps.node_id)
                 reg = cp.register_node(token, caps)
                 self._send_json(200, {"node": reg.to_dict()})
                 return
 
             if path == "/jobs":
                 workload = WorkloadSpec.from_dict(body)
+                _check_id(workload.job_id)
                 record = cp.submit_job(workload)
                 status = 201 if record.status == JobStatus.ASSIGNED else 422
                 self._send_json(status, record.to_dict())
@@ -126,6 +148,8 @@ class _ControlPlaneHandler(BaseHTTPRequestHandler):
                 return
 
             self._send_json(404, {"error": "not_found"})
+        except DuplicateJob as exc:
+            self._send_json(409, {"error": str(exc)})
         except PermissionError as exc:
             self._send_json(401, {"error": str(exc)})
         except KeyError as exc:

@@ -99,6 +99,7 @@ def test_stale_heartbeat_and_owner_withdrawal_exclude_nodes_with_clear_reasons()
     clock[0] = 120.0
     stale_job = cp.submit_job(infer)
     assert stale_job.status == JobStatus.REJECTED
+    assert stale_job.to_dict()["stale_nodes"] == list(stale_job.stale_nodes)
     reasons = stale_job.to_dict()["placement_decisions"][0]["reasons"]
     assert reasons[0]["code"] == "stale_heartbeat"
 
@@ -233,3 +234,90 @@ def test_existing_reservations_are_counted():
 def test_demo_stays_on_loopback():
     with pytest.raises(ValueError), ControlPlaneServer(("0.0.0.0", 0), ControlPlane({})):
         pass
+
+
+def test_reregister_accounts_for_external_load_and_controller_reservations():
+    from dataclasses import replace
+
+    node = _load_node("linux-rtx4090-box.json")
+    job = _load_workload("batch-embeddings.json")
+    cp = ControlPlane({node.node_id: "demo"})
+    cp.register_node("demo", node)
+    busy = replace(node, active_jobs=1, allocated_memory_gib=10)
+    cp.register_node("demo", busy)
+    assert cp.submit_job(job).status == JobStatus.REJECTED
+
+    cp.register_node("demo", node)
+    assert cp.submit_job(replace(job, job_id="next")).status == JobStatus.ASSIGNED
+    with pytest.raises(ValueError):
+        cp.register_node("demo", busy)
+    assert cp.list_nodes()[0]["allocated_memory_gib"] == 6
+    larger = replace(busy, policy=replace(busy.policy, max_concurrent_jobs=2))
+    for _ in range(2):
+        updated = cp.register_node("demo", larger)
+        assert (updated.active_jobs, updated.allocated_memory_gib) == (2, 16)
+    with pytest.raises(ValueError):
+        cp.register_node("demo", replace(larger, allocated_memory_gib=18))
+    cp.cancel_job("next")
+    row = cp.list_nodes()[0]
+    assert (row["active_jobs"], row["allocated_memory_gib"]) == (1, 10)
+
+
+@pytest.fixture
+def client():
+    cp = ControlPlane({"linux-rtx4090-box": "demo"})
+    with ControlPlaneServer(("127.0.0.1", 0), cp) as server:
+        thread = threading.Thread(target=server.serve_forever, args=(0.01,))
+        thread.start()
+        try:
+            yield f"http://127.0.0.1:{server.server_port}", cp
+        finally:
+            server.shutdown()
+            thread.join(timeout=2)
+
+
+@pytest.mark.parametrize(
+    "header,value,status",
+    [
+        ("Content-Type", "text/plain", 415),
+        ("Host", "example.invalid", 403),
+        ("Origin", "https://example.invalid", 403),
+    ],
+)
+def test_reject_cross_origin_writes(client, header, value, status):
+    base, cp = client
+    cp.register_node("demo", _load_node("linux-rtx4090-box.json"))
+    job = _load_workload("batch-embeddings.json")
+    cp.submit_job(job)
+    headers = {"Content-Type": "application/json", header: value}
+    for path, body in [("/jobs", job.to_dict()), (f"/jobs/{job.job_id}/cancel", {})]:
+        request = urllib.request.Request(base + path, json.dumps(body).encode(), headers)
+        with pytest.raises(urllib.error.HTTPError) as error:
+            urllib.request.urlopen(request, timeout=3)
+        assert error.value.code == status
+    assert cp.get_job(job.job_id).status == JobStatus.ASSIGNED
+
+
+def test_http_ids_remain_addressable_and_conflicts_are_visible(client):
+    base, cp = client
+    job = _load_workload("batch-embeddings.json").to_dict()
+    node = _load_node("linux-rtx4090-box.json").to_dict()
+
+    def post(path, body):
+        return _http_json(base + path, method="POST", token="demo", payload=body)
+
+    for bad in ("class/1", "class 1", "class?1", ".", "..", "class%2F1"):
+        assert post("/jobs", dict(job, job_id=bad))[0] == 400
+        assert post("/nodes/register", dict(node, node_id=bad))[0] == 400
+    assert not cp.list_jobs()
+    assert post("/jobs", job)[0] == 422
+    assert post("/nodes/register", node)[0] == 200
+    code, conflict = post("/jobs", job)
+    assert code == 409 and "Duplicate job_id" in conflict["error"]
+    for action in ("complete", "cancel"):
+        name = "class_1." + action
+        assert post("/jobs", dict(job, job_id=name))[0] == 201
+        assert _http_json(f"{base}/jobs/{name}")[1]["job_id"] == name
+        prefix = "/nodes/linux-rtx4090-box" if action == "complete" else ""
+        assert post(f"{prefix}/jobs/{name}/{action}", {})[0] == 200
+        assert cp.list_nodes()[0]["active_jobs"] == 0
