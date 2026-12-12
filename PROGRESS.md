@@ -2,7 +2,7 @@
 
 ## December 12, 2026 · simulation drafts
 
-The proposals below were evaluated against commit 00b8bbc. [The school walkthrough](docs/international.md) links a stack of seven proposed changes. They test planning, replay, offline review, advice, shared interfaces, a browser and a quota comparison. Their results describe one synthetic scenario. None of these drafts delivers a published quest or changes its claim.
+Eight related drafts build on commit 00b8bbc. [The school walkthrough](docs/international.md) covers seven of them, from planning and receipts to offline review, local advice, shared interfaces, the browser and a quota comparison. The [eighth draft](https://github.com/thepianistdirector/compute-commons/pull/33) times a fixed CPU exercise on one computer. It restarts the interrupted piece and withholds a partial result if retries are disabled. The simulation and local timings do not establish distributed performance. These proposals leave published quests and claims unchanged.
 
 ## December 11, 2026 · main at 00b8bbc
 

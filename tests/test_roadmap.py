@@ -80,3 +80,8 @@ def test_review_instructions_cover_each_builder_family():
         ("Google", "Anthropic and OpenAI"),
     ]:
         assert f"| {builder} | {reviewers} |" in instructions
+
+
+def test_progress_links_the_separate_cpu_recovery_draft():
+    progress = (ROOT / "PROGRESS.md").read_text()
+    assert "https://github.com/thepianistdirector/compute-commons/pull/33" in progress
