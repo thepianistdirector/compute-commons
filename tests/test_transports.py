@@ -133,6 +133,14 @@ def test_every_operation_crosses_all_transports(http):
     receipt = operate("loan.replay", trial)
     proposal = operate("brief.export", brief)["proposal.json"]
     examples = {
+        "regional.drill": dict(
+            trial=trial,
+            days=2,
+            region="north",
+            shortage_days=[2],
+            protected_j=1800,
+            competing_j=30000,
+        ),
         "job.simulate": REQUEST,
         "capacity.inspect": REQUEST,
         "allocation.propose": REQUEST,

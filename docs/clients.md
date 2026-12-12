@@ -9,6 +9,7 @@ All interfaces call `compute_commons.pool.operate(name, data)`. The local server
 | `brief.export` | `request` and `include` |
 | `advice.preview` | The same pair plus a returned [proposal](exchange.md) |
 | `loan.replay` | The `trial` in the [withdrawal example](withdrawal.md) |
+| `regional.drill` | The [monthly shortage trace](shortage.md) |
 | `loan.verify` | The full output of `uv run python examples/revoke.py` |
 
 ## Local HTTP
