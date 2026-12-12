@@ -285,26 +285,92 @@ async function historical(records, binding, author, github, repo, mergeBase) {
     description:fixed ? 'Verified archived correction and CI' : 'Archived Opus approval and supplemental Astra CLEAR'};
 }
 
-async function run({github, context, core}) {
+// A branch event is a wake-up signal only. Resolve the live PR and branch
+// again for every candidate, including stacked PRs whose head did not move.
+async function run({github,context,core}) {
+  const {repo,payload,eventName} = context;
+  const {pulls} = github.rest;
+  const open = () => github.paginate(pulls.list,{...repo,state:'open',per_page:100});
+  const ci = eventName === 'workflow_run' ? payload.workflow_run : null;
+  const sweep = eventName === 'schedule';
+  const numbers = new Set();
+  let branch;
+  if (ci) {
+    if (!['push','pull_request'].includes(ci.event) || !sha(ci.head_sha)) return;
+    if (ci.head_repository?.full_name === repo.owner+'/'+repo.repo && text(ci.head_branch)) {
+      branch = ci.head_branch;
+    }
+  } else if (eventName === 'issue_comment' && payload.issue?.pull_request) {
+    numbers.add(payload.issue.number);
+  } else if (!sweep) return;
+
+  const matches = pr => sweep || (branch && pr.base.ref === branch) ||
+    (ci?.event === 'pull_request' && pr.head.sha === ci.head_sha);
+  if (ci || sweep) {
+    for (const pr of await open()) if (matches(pr)) numbers.add(pr.number);
+  }
+  for (const number of numbers) {
+    if (!positive(number)) continue;
+    try {
+      await verifyOne({github,context,core,number,open,matches,sweep});
+    } catch {
+      // A failed lookup or status write for one PR must not skip its siblings.
+      core.setFailed('Could not complete review verification for PR #' + number);
+    }
+  }
+}
+
+const marked = body => typeof body === 'string' && body.trimStart().startsWith('<!-- review-bound');
+const byOwner = (c, owner) => c.user?.id === owner.id && c.user.login === owner.login;
+
+// GitHub can deliver a deletion or edit after the objection has already
+// disappeared from listComments. Inspect its original text only for a veto.
+function lostRecord(context, owner, comments = []) {
+  if (context.eventName !== 'issue_comment') return false;
+  const {action,comment,changes} = context.payload;
+  if (!comment || !byOwner(comment,owner)) return false;
+  if (action === 'edited') {
+    const prior = changes?.body?.from;
+    return typeof prior !== 'string' || marked(prior) || marked(comment.body);
+  }
+  if (action === 'deleted') return typeof comment.body !== 'string' || marked(comment.body);
+  return marked(comment.body) && !comments.some(c => c.id === comment.id && c.body === comment.body);
+}
+
+// Status history is a veto, never a source of votes. Retain a digest of
+// each observed prefix so even malformed objections cannot silently vanish.
+// Extra records may extend the prefix (e.g. a three-comment historical pair).
+function seal(number, comments) {
+  const digest = createHash('sha256');
+  for (const c of comments) digest.update(JSON.stringify([c.id,c.created_at,c.updated_at,c.body]));
+  return 'v2 #' + number + '/' + comments.length + '/' + digest.digest('base64url');
+}
+
+function checkContinuity(history, number, comments) {
+  const prefix = 'v2 #' + number + '/';
+  const checked = new Set();
+  for (const status of history) {
+    const description = status.description;
+    if (!description?.startsWith(prefix)) continue;
+    const token = description.split(' ',2)[1];
+    if (checked.has(token)) continue;
+    const count = Number(token.split('/')[1]);
+    requireThat(positive(count) && count <= comments.length &&
+      description.startsWith(seal(number,comments.slice(0,count))+' '),
+      'Owner evidence was revoked or changed');
+    checked.add(token);
+  }
+}
+
+async function verifyOne({github,context,core,number,open,matches,sweep}) {
   const {repo,payload} = context;
   const {repos, issues, pulls} = github.rest;
   const {owner, default_branch:main} = payload.repository;
   const repository = repo.owner + '/' + repo.repo;
-  const openFor = async head => (await github.paginate(pulls.list,
-    {...repo,state:'open',per_page:100})).filter(p => p.head.sha === head);
-  const ci = context.eventName === 'workflow_run' ? payload.workflow_run : null;
-  let number;
-  if (ci) {
-    if (ci.event !== 'pull_request' || !sha(ci.head_sha)) return;
-    number = (await openFor(ci.head_sha))[0]?.number;
-  } else if (context.eventName === 'issue_comment' && payload.issue?.pull_request) {
-    number = payload.issue.number;
-  }
-  if (!positive(number)) return;
   const get = async () => (await pulls.get({...repo,pull_number:number})).data;
   const tip = async branch => (await repos.getBranch({...repo,branch})).data.commit.sha;
-  const list = async () => ownerRecords(await github.paginate(issues.listComments,
-    {...repo,issue_number:number,per_page:100}),owner);
+  const list = async () => (await github.paginate(issues.listComments,
+    {...repo,issue_number:number,per_page:100})).filter(c => byOwner(c,owner) && marked(c.body));
   async function mergeBase(left,right) {
     requireThat(sha(left) && sha(right), 'Invalid live revision');
     const {data} = await repos.compareCommitsWithBasehead({
@@ -317,18 +383,30 @@ async function run({github, context, core}) {
 
   const pr = await get();
   const head = pr.head.sha, branch = pr.base.ref;
-  if (pr.state !== 'open' || pr.merged || !sha(head) || (ci && ci.head_sha !== head)) return;
-  let key = '', result, reason, target, records;
+  if (pr.state !== 'open' || pr.merged || !sha(head) ||
+      (context.eventName === 'workflow_run' && !matches(pr))) return;
+  const history = async () => {
+    const statuses = await github.paginate(repos.listCommitStatusesForRef,
+      {...repo,ref:head,per_page:100});
+    return statuses.filter(s => s.context === 'review-bound' && s.creator?.login === 'github-actions[bot]');
+  };
+  // A delivered removal remains blocking even if subsequent reads fail.
+  let revoked = lostRecord(context,owner);
+  let key = '', result, reason, target, transcript;
   try {
     requireThat(positive(owner.id) && owner.login === repo.owner && pr.number === number &&
       pr.base.repo?.full_name === repository && sha(context.sha) && await tip(main) === context.sha,
       'Untrusted policy or repository');
+    if (sweep && (await history())[0]?.state !== 'success') return;
+    transcript = await list();
+    revoked = lostRecord(context,owner,transcript);
+    requireThat(!revoked, 'Owner evidence was removed or edited');
     const author = declaration(pr, owner.id);
     target = await tip(branch);
     const binding = {repository, pr:number, base_ref:branch, head_sha:head,
       target_sha:target, merge_base_sha:await mergeBase(target,head), pr_body_sha256:author.hash};
     key = fingerprint(binding);
-    records = await list();
+    const records = ownerRecords(transcript,owner);
     if (records.at(-1)?.record.mode === 'neon-quota-outage') {
       requireThat(pr.user.id === owner.id && pr.head.repo?.full_name === repository,
         'Historical author or repository mismatch');
@@ -358,12 +436,17 @@ async function run({github, context, core}) {
       current.base.ref === branch && current.base.repo?.full_name === repository &&
       current.head.repo?.full_name === pr.head.repo?.full_name, 'PR changed during verification');
     if (target) {
-      const candidates = await openFor(head);
+      const candidates = (await open()).filter(p => p.head.sha === head);
       requireThat(candidates.length === 1 && candidates[0].number === number &&
         await tip(main) === context.sha && await tip(branch) === target,
         'Ambiguous candidate or moving target');
-      if (records) requireThat(JSON.stringify(records) === JSON.stringify(await list()),
-        'Owner records changed during verification');
+      const latest = await list();
+      if (seal(number,transcript) !== seal(number,latest)) {
+        // A new record gets its own check. A lost or edited one stays blocked.
+        revoked = seal(number,transcript) !== seal(number,latest.slice(0,transcript.length));
+        throw new Invalid('Owner records changed during verification');
+      }
+      checkContinuity(await history(),number,transcript);
     }
   } catch {
     key = '';
@@ -371,11 +454,18 @@ async function run({github, context, core}) {
     reason = 'Could not confirm unchanged PR, target, policy and owner records';
   }
   const approved = result?.approved === true;
+  // A scheduled backstop can only invalidate an existing success.
+  if (sweep && approved) return;
   core.setOutput('evidence',result?.evidence ?? 'INCOMPLETE');
   const description = reason || result?.description || 'Two independent current-head approvals';
+  // Keep the exact preflight signal on a fresh head with only older receipts.
+  const pending = reason === 'Awaiting owner receipt' &&
+    transcript.every(c => c.body.trimStart().startsWith(marker));
+  const tag = revoked ? 'v2 #'+number+'/revoked' :
+    transcript?.length && !pending ? seal(number,transcript) : 'v2';
   await repos.createCommitStatus({...repo,sha:head,context:'review-bound',
     state:approved ? 'success' : 'failure',
-    description:('v2 ' + key + ' ' + description).slice(0,140),
+    description:(tag + ' ' + key + ' ' + description).slice(0,140),
     target_url:'https://github.com/' + repository + '/actions/runs/' + context.runId});
   if (!approved) core.setFailed(reason);
 }

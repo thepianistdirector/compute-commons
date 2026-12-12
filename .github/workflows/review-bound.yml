@@ -4,6 +4,9 @@ on:
   workflow_run:
     workflows: [CI, Review metadata]
     types: [completed]
+  # Catch missed notifications and target branches predating the notifier.
+  schedule:
+    - cron: '23 * * * *'
   issue_comment:
     types: [created, edited, deleted]
 
@@ -14,13 +17,16 @@ permissions:
   statuses: write
 
 concurrency:
-  group: review-bound-${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number || github.run_id }}
+  # Preserve event-specific evidence even if several comments arrive at once.
+  group: review-bound-${{ (github.event_name == 'issue_comment' && github.run_id) || github.event.workflow_run.pull_requests[0].number || github.run_id }}
   cancel-in-progress: false
 
 jobs:
   verify:
     if: >-
-      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request') ||
+      github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_run' &&
+       (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'push')) ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request)
     runs-on: ubuntu-latest
     steps:

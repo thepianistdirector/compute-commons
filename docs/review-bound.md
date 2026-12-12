@@ -58,4 +58,12 @@ For #21, retain all six original results in order. The pairs are CHANGES/FINDING
 - One entry in `fixes` for each distinct finding. Include `id`, factual `finding`, `correction`, `test` and the structured v2 `before` and `after` objects described above. Both commands must equal `test`. Use the last affected revision and the corrected candidate.
 - The sole `reviewed_parent`, a nonempty `checks` summary and `check_run_id` (the numeric GitHub Actions workflow run ID). The repository’s `.github/workflows/ci.yml` must have succeeded on a pull request event for this PR and this corrected head.
 
-An open PR conversation comment triggers a fresh read. CI completion and the unprivileged edit notification use the same reader. It emits one definitive `review-bound` commit status per evaluation. A stale or closed head receives no new status. CI, independent evidence outside this archive, Gauntlet and integration checks remain separate.
+## Target changes and withdrawn evidence
+
+A push to main completes CI. A push to another branch runs the permissionless metadata notifier. The trusted default-branch reader uses those completion signals to recheck open PRs targeting the branch. A parent PR run also wakes its dependents. The reader fetches the current target and merge base even when the candidate is unchanged. A changed target invalidates the old binding. Neither the push nor a run result grants approval.
+
+An hourly check covers missed events and branches that predate the notifier. It can invalidate an existing success. It never grants approval or republishes an unchanged success. Actions delivery is asynchronous. Verify the live binding again before integration.
+
+For each PR and head, the reader uses the existing `review-bound` status history only to block acceptance. Its status description retains the number and SHA-256 digest of the ordered marked owner comments, including IDs, timestamps and exact bodies. A new comment may extend this sequence. An edited or missing record invalidates the earlier result, even if an objection disappeared before a later run. An owner deletion or edit that removes a marker also leaves an explicit revocation in the same status context. A fresh head still needs its own evidence. Historical statuses cannot grant a vote. If the history cannot be checked, verification fails.
+
+Only the live, open head receives a decision. CI, independent evidence outside this archive, Gauntlet and integration checks remain separate.
