@@ -4,8 +4,10 @@ from .advisor import suggest
 from .exchange import export, preview
 from .loan import replay, verify
 from .plan import Request, compare, inspect
+from .regional import drill
 
 OPERATIONS = (
+    "regional.drill",
     "capacity.inspect",
     "job.simulate",
     "allocation.propose",
@@ -20,6 +22,8 @@ OPERATIONS = (
 def operate(operation: str, request: dict) -> dict:
     if operation not in OPERATIONS:
         raise ValueError("Unknown operation")
+    if operation == "regional.drill":
+        return drill(request)
     if operation == "assistant.suggest":
         return suggest(request)
     if operation == "loan.replay":

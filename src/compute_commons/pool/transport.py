@@ -12,6 +12,7 @@ from . import OPERATIONS, operate
 LIMIT = 256 * 1024
 VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 DESCRIPTIONS = {
+    "regional.drill": "Compare a month of loan trials with and without a protected quota.",
     "capacity.inspect": "Explain eligible and refused slots for a school/v1 request.",
     "job.simulate": "Compare local, single and pooled schedules for a school/v1 request.",
     "allocation.propose": "Choose a deadline plan for a school/v1 request.",
