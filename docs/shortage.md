@@ -7,7 +7,7 @@ uv run pytest tests/test_regional.py
 
 The simulation compares 28 daily [loan replays](withdrawal.md) under two policies. Each day starts with fresh owner budgets. Other borrowers request 30,000 J of the modeled allowance per eligible lender before the school arrives. One policy reserves nothing. The other protects up to 1,800 J per lender for the school. The local machine is exempt. Northern lenders are unavailable every seventh day.
 
-For each day, check the fastest single machine after competing demand and the shared finish after any withdrawal. A newly feasible day meets the deadline when even the best individual slot in that scenario would miss it. Every day has a distinct loan ID. Both ledgers must verify even on late days.
+For each day, check the fastest single machine and shared finish under identical competing demand and withdrawal times. A tile finishing at withdrawal counts in both cases. A newly feasible day meets the deadline when even the best individual slot in that scenario would miss it. Every day has a distinct loan ID. Both simulated ledgers must verify even on late days. Each comparison checks consistency against the same trace. Independent custody remains untested.
 
 | Fixture result | No protection | Protected |
 |---|---:|---:|

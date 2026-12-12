@@ -38,3 +38,10 @@ def test_static_ui_and_read_only_scenario():
             app.shutdown()
             thread.join(timeout=2)
     assert SOURCE.read_bytes() == before
+
+
+def test_checkout_sample_is_independent_of_working_directory(monkeypatch, tmp_path):
+    from compute_commons.pool import workbench as module
+
+    monkeypatch.chdir(tmp_path)
+    assert module.SAMPLE.samefile(SOURCE)

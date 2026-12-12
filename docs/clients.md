@@ -21,7 +21,7 @@ curl --json @examples/school.json "http://127.0.0.1:$PORT/v1/allocation.propose"
 uv run python -m compute_commons.pool allocation.propose examples/school.json
 ```
 
-Use only a trusted local machine. Stop with Ctrl+C. The server accepts loopback requests without authentication. Do not expose it on a public interface or forward its port. Use synthetic data. Each incoming HTTP body or MCP line is limited to 256 KiB.
+Use only a trusted local machine. Stop with Ctrl+C. The server accepts loopback requests without authentication. Do not expose it on a public interface or forward its port. Use synthetic data. Each incoming HTTP body or MCP line is limited to 256 KiB excluding the line ending. HTTP and MCP accept up to 256 tiles for `loan.replay` so that the original trial and both ledgers fit in a compact JSON `loan.verify` request. For larger trials use Python or the file CLI for both operations.
 
 ## MCP without a hosted service
 

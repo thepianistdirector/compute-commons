@@ -144,7 +144,7 @@ def verify(data):
 
 def replay(raw):
     trial, owner = _trace(raw)
-    online, delayed = [], []
+    before, delayed, after = [], [], []
     devices = {d.name: d for d in trial.request.nodes}
     for row in owner:
         # Reconstruct charges from event times and the school's agreed rate card.
@@ -156,10 +156,14 @@ def replay(raw):
             estimated_j=seconds * device.watts,
             transfer_mib=min(mib, seconds * device.rate_mib_s),
         )
-        offline = trial.disconnect_s <= row["end_s"] < trial.reconnect_s
-        (delayed if offline else online).append(receipt)
-    # Deliver buffered events in reverse order with one duplicate after reconnection.
-    messages = online + delayed[::-1] + delayed[:1]
+        if row["end_s"] < trial.disconnect_s:
+            before.append(receipt)
+        elif row["end_s"] < trial.reconnect_s:
+            delayed.append(receipt)
+        else:
+            after.append(receipt)
+    # Reconnect and drain the buffer (one duplicate) before live delivery resumes.
+    messages = before + delayed[::-1] + delayed[:1] + after
     school = list({_key(r): r for r in messages}.values())
     partials = {r["part"]: r["value"] for r in owner if r["outcome"] == "accepted"}
     complete = len(partials) == trial.request.parts
