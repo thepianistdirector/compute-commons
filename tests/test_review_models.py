@@ -15,14 +15,17 @@ OPUS = "claude-opus-5-5"
 NEON = "gemini-4-neon"
 
 
-def check(builder, reviewers, *, login="fixture", root=ROOT, **overrides):
+def check(builder, reviewers, *, login="fixture", root=ROOT, event="opened", **overrides):
     workflow = (ROOT / ".github/workflows/review-bound.yml").read_text()
     script = dedent(workflow.split("          script: |\n", 1)[1])
     # Run the checked-in JavaScript with local stand-ins for the Actions API.
     harness = """
-    const {pr, comments} = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+    const {pr, comments, event} = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+    const comment = event.endsWith('comment');
     const context = {repo: {owner: 'fixture', repo: 'local'},
-        eventName: 'pull_request_target', payload: {pull_request: {number: 1}}};
+        eventName: comment ? 'issue_comment' : 'pull_request_target',
+        payload: {issue: {number: 1}, pull_request: {number: 1},
+                  action: comment ? 'created' : event}};
     const github = {rest: {
         pulls: {get: async () => ({data: pr})},
         issues: {listComments: () => {}},
@@ -40,15 +43,19 @@ def check(builder, reviewers, *, login="fixture", root=ROOT, **overrides):
         body = "<!-- review-bound v1 -->\n```json\n" + json.dumps(record) + "\n```"
         comments.append(dict(id=i, user={"login": login}, body=body))
     pr = {"body": f"Built-by: {builder}", "head": {"sha": HEAD}}
+    pr["state"] = "closed" if event == "closed_comment" else "open"
     result = subprocess.run(
         ["node", "-e", harness + "\n(async () => {\n" + script + "\n})();"],
         cwd=root,
-        input=json.dumps(dict(pr=pr, comments=comments)),
+        input=json.dumps(dict(pr=pr, comments=comments, event=event)),
         text=True,
         capture_output=True,
         timeout=10,
     )
     assert not result.stderr, result.stderr
+    if event == "closed_comment":
+        assert result.returncode == 0 and not result.stdout
+        return None
     status = json.loads(result.stdout)
     assert result.returncode == (0 if status["state"] == "success" else 1)
     assert status["sha"] == HEAD and status["context"] == "review-bound"
@@ -107,3 +114,12 @@ def test_unknown_family_cannot_supply_an_approval_or_build(tmp_path):
     policy.write_text(json.dumps({"models": models}))
     assert check(OPUS, ["unknown", NEON], root=tmp_path)[0] == "failure"
     assert check("unknown", [ASTRA, NEON], root=tmp_path)[0] == "failure"
+
+
+@pytest.mark.parametrize("builder,reviewers", [(OLD, [NEON, OPUS]), (OPUS, [NEON, OLD])])
+def test_closed_comment_leaves_history_intact_and_reopen_checks_current_policy(builder, reviewers):
+    assert check(builder, reviewers, event="closed_comment") is None
+    assert check(builder, reviewers, event="reopened")[0] == "failure"
+    assert check(builder, reviewers, event="open_comment")[0] == "failure"
+    assert check(ASTRA, [OPUS, NEON], event="reopened")[0] == "success"
+    assert check(ASTRA, [OPUS, NEON], event="open_comment")[0] == "success"

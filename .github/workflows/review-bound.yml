@@ -32,6 +32,9 @@ jobs:
               : context.payload.issue.number;
 
             const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: prNumber });
+            // Comments can arrive long after a PR closes. Preserve its historical status.
+            // Check the live state so a reopened PR still gets the full current policy.
+            if (context.eventName === 'issue_comment' && pr.state === 'closed') return;
             const headSha = pr.head.sha;
             const setStatus = async (state, description) => {
               await github.rest.repos.createCommitStatus({
