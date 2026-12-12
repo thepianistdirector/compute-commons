@@ -62,7 +62,7 @@ For #21, retain all six original results in order. The pairs are CHANGES/FINDING
 
 A push to main completes CI. A push to another branch runs the permissionless metadata notifier. The trusted default-branch reader uses those completion signals to recheck open PRs targeting the branch. A parent PR run also wakes its dependents. The reader fetches the current target and merge base even when the candidate is unchanged. A changed target invalidates the old binding. Neither the push nor a run result grants approval.
 
-An hourly check covers missed events and branches that predate the notifier. It can invalidate an existing success. It never grants approval or republishes an unchanged success. Actions delivery is asynchronous. Verify the live binding again before integration.
+Checks run only on workflow completion or PR comment events. Actions delivery is asynchronous. Verify the live binding again before integration.
 
 For each PR and head, the reader uses the existing `review-bound` status history only to block acceptance. Its status description retains the number and SHA-256 digest of the ordered marked owner comments, including IDs, timestamps and exact bodies. A new comment may extend this sequence. An edited or missing record invalidates the earlier result, even if an objection disappeared before a later run. An owner deletion or edit that removes a marker also leaves an explicit revocation in the same status context. A fresh head still needs its own evidence. Historical statuses cannot grant a vote. If the history cannot be checked, verification fails.
 

@@ -655,17 +655,12 @@ test('appending authentic records to an incomplete historical pair remains possi
   assert.deepEqual(f.statuses.map(s=>s.state),['failure','failure','success']);
 });
 
-test('fallback sweep invalidates a missed target change without refreshing valid statuses',async ()=>{
-  const f=fixture({...receipt(),base_ref:'legacy'});
-  f.pr.base.ref='legacy';
-  await run(f);
+test('scheduled events never query GitHub or write a status',async ()=>{
+  const f=fixture();
   f.context.eventName='schedule';
+  f.github.paginate=async ()=>assert.fail('Unexpected scheduled GitHub query');
   await run(f);
-  assert.deepEqual(f.statuses.map(s=>s.state),['success']);
-  f.github.rest.repos.getBranch=async ({branch})=>({data:{commit:{sha:branch==='legacy'?base:target}}});
-  await run(f);
-  await run(f);
-  assert.deepEqual(f.statuses.map(s=>s.state),['success','failure']);
+  assert.deepEqual(f.statuses,[]);
 });
 
 test('a delayed marked creation missing from the live conversation blocks later receipts',async ()=>{

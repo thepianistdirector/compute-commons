@@ -39,4 +39,5 @@ def test_target_wakeups_keep_branch_code_out_of_the_trusted_reader():
     assert "  push:" in ci and "branches: [main]" in ci
     assert "  push:" in metadata and "branches-ignore: [main]" in metadata
     assert "permissions: {}" in metadata and "uses:" not in metadata
-    assert "  schedule:" in reader and "github.event_name == 'schedule'" in reader
+    for workflow in (reader, metadata):
+        assert "schedule" not in workflow and "cron:" not in workflow

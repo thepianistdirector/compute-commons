@@ -292,7 +292,6 @@ async function run({github,context,core}) {
   const {pulls} = github.rest;
   const open = () => github.paginate(pulls.list,{...repo,state:'open',per_page:100});
   const ci = eventName === 'workflow_run' ? payload.workflow_run : null;
-  const sweep = eventName === 'schedule';
   const numbers = new Set();
   let branch;
   if (ci) {
@@ -302,17 +301,17 @@ async function run({github,context,core}) {
     }
   } else if (eventName === 'issue_comment' && payload.issue?.pull_request) {
     numbers.add(payload.issue.number);
-  } else if (!sweep) return;
+  } else return;
 
-  const matches = pr => sweep || (branch && pr.base.ref === branch) ||
+  const matches = pr => (branch && pr.base.ref === branch) ||
     (ci?.event === 'pull_request' && pr.head.sha === ci.head_sha);
-  if (ci || sweep) {
+  if (ci) {
     for (const pr of await open()) if (matches(pr)) numbers.add(pr.number);
   }
   for (const number of numbers) {
     if (!positive(number)) continue;
     try {
-      await verifyOne({github,context,core,number,open,matches,sweep});
+      await verifyOne({github,context,core,number,open,matches});
     } catch {
       // A failed lookup or status write for one PR must not skip its siblings.
       core.setFailed('Could not complete review verification for PR #' + number);
@@ -362,7 +361,7 @@ function checkContinuity(history, number, comments) {
   }
 }
 
-async function verifyOne({github,context,core,number,open,matches,sweep}) {
+async function verifyOne({github,context,core,number,open,matches}) {
   const {repo,payload} = context;
   const {repos, issues, pulls} = github.rest;
   const {owner, default_branch:main} = payload.repository;
@@ -397,7 +396,6 @@ async function verifyOne({github,context,core,number,open,matches,sweep}) {
     requireThat(positive(owner.id) && owner.login === repo.owner && pr.number === number &&
       pr.base.repo?.full_name === repository && sha(context.sha) && await tip(main) === context.sha,
       'Untrusted policy or repository');
-    if (sweep && (await history())[0]?.state !== 'success') return;
     transcript = await list();
     revoked = lostRecord(context,owner,transcript);
     requireThat(!revoked, 'Owner evidence was removed or edited');
@@ -454,8 +452,6 @@ async function verifyOne({github,context,core,number,open,matches,sweep}) {
     reason = 'Could not confirm unchanged PR, target, policy and owner records';
   }
   const approved = result?.approved === true;
-  // A scheduled backstop can only invalidate an existing success.
-  if (sweep && approved) return;
   core.setOutput('evidence',result?.evidence ?? 'INCOMPLETE');
   const description = reason || result?.description || 'Two independent current-head approvals';
   // Keep the exact preflight signal on a fresh head with only older receipts.

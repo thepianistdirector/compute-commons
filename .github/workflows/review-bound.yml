@@ -4,9 +4,6 @@ on:
   workflow_run:
     workflows: [CI, Review metadata]
     types: [completed]
-  # Catch missed notifications and target branches predating the notifier.
-  schedule:
-    - cron: '23 * * * *'
   issue_comment:
     types: [created, edited, deleted]
 
@@ -24,7 +21,6 @@ concurrency:
 jobs:
   verify:
     if: >-
-      github.event_name == 'schedule' ||
       (github.event_name == 'workflow_run' &&
        (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'push')) ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request)
