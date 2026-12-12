@@ -1,0 +1,13 @@
+name: Review metadata
+
+on:
+  pull_request:
+    types: [edited]
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Request a fresh check of the live PR binding'

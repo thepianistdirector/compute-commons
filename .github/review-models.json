@@ -5,5 +5,109 @@
     "gemini-4-neon": "google",
     "gemini-4-neon-high": "google",
     "gemini-4-neon-medium": "google"
+  },
+  "historicalModels": {
+    "gpt-6.2-astra": "openai"
+  },
+  "groupedReviews": {
+    "repository": "thepianistdirector/compute-commons",
+    "pulls": {
+      "21": {
+        "reviewed": "27c48a8a424a42329557d0ce27be0952deee75a5",
+        "base": "00b8bbc0240d2878a278b39963ace23fb9eca3da",
+        "digest": "e76c07cad1b2551dd5eba068962077fb3ffbd4145a341eded4c05ce64b2280c1",
+        "opus": "APPROVE",
+        "astra": "FINDINGS",
+        "round": 3,
+        "candidate": "078b199f7aae0f1c7770a07398a0c2ba5fc8702b"
+      },
+      "22": {
+        "reviewed": "bb12fd47ac792f14a3156b509f37abfff3945abc",
+        "base": "00b8bbc0240d2878a278b39963ace23fb9eca3da",
+        "digest": "959be3f8dd85edfdf331c1ac7ecc1541e88e73eb582f6d6396110a1cb36ed538",
+        "opus": "APPROVE",
+        "astra": "CLEAR",
+        "round": 3,
+        "candidate": "bb12fd47ac792f14a3156b509f37abfff3945abc"
+      },
+      "23": {
+        "reviewed": "e70f3f6783bf66e136f01cd42905afd13e8bd050",
+        "base": "00b8bbc0240d2878a278b39963ace23fb9eca3da",
+        "digest": "520cdf6b7773fa7f15e74735606956afd84dd727c1061412feb51edb13a0ec58",
+        "opus": "APPROVE",
+        "astra": "CLEAR",
+        "round": 3,
+        "candidate": "e70f3f6783bf66e136f01cd42905afd13e8bd050"
+      },
+      "24": {
+        "reviewed": "1d6fafb16cc33de012fc6117a40ad7b347285aa5",
+        "base": "00b8bbc0240d2878a278b39963ace23fb9eca3da",
+        "digest": "ff433b6fff3b5615c8bb1fb49fff85059961efe2289d295b300374c099f46ac0",
+        "opus": "APPROVE",
+        "astra": "CLEAR",
+        "round": 3,
+        "candidate": "1d6fafb16cc33de012fc6117a40ad7b347285aa5"
+      },
+      "26": {
+        "reviewed": "34256d727bd34da9cc30b698962c408b73a17122",
+        "base": "00b8bbc0240d2878a278b39963ace23fb9eca3da",
+        "digest": "d092591cae108c717abc5fcf8e6a6760b7109edd88267fac4a4c4debcec74e3d",
+        "opus": "APPROVE",
+        "astra": "CLEAR",
+        "round": 3,
+        "candidate": "34256d727bd34da9cc30b698962c408b73a17122"
+      },
+      "27": {
+        "reviewed": "8b8393e934cd84e9e2636269fe4253d554064234",
+        "base": "34256d727bd34da9cc30b698962c408b73a17122",
+        "digest": "e35fe29e2e39392fe0f6272cf0220c7299ae413a4b5e36bcffd3a2cd53b893ac",
+        "opus": "APPROVE",
+        "astra": "CLEAR",
+        "round": 3,
+        "candidate": "8b8393e934cd84e9e2636269fe4253d554064234"
+      },
+      "28": {
+        "reviewed": "6a6bf8507db8c3e679416d114c91391d5f94cfe8",
+        "base": "b6aaa3f04af9792a1219b498f75bb60679bd6dcc",
+        "digest": "03e6be30a3f51dae6a2d94743aaec4337bf5691114f39cfd34f3ed6c5e9e68be",
+        "opus": "APPROVE",
+        "astra": "CLEAR",
+        "round": 3,
+        "candidate": "6a6bf8507db8c3e679416d114c91391d5f94cfe8"
+      },
+      "29": {
+        "reviewed": "1583b30419df429fb83749e8527211f610877053",
+        "base": "be4fe692c1aeb19807c6fb2997861a0b373d91c4",
+        "digest": "d887b22fff41fa7914a40ff55432fe19c10f2e3c94e1caa1f9923b4d3612ba79",
+        "opus": "APPROVE",
+        "astra": "CLEAR",
+        "round": 3,
+        "candidate": "1583b30419df429fb83749e8527211f610877053"
+      },
+      "30": {
+        "reviewed": "7d32fbc9b1e17b70ca750e8f3b0af381af3e7313",
+        "base": "bc4add9560a1e2c09ee0b8af1e470c183574e7f3",
+        "digest": "c03d793af83db0fcfbe207ba2daeb8357a189eef68e71bc30708fb5248cf28eb",
+        "opus": "APPROVE",
+        "astra": "CLEAR",
+        "round": 3,
+        "candidate": "7d32fbc9b1e17b70ca750e8f3b0af381af3e7313"
+      }
+    },
+    "sources": {
+      "1": {
+        "opus": "503a06caab7f17d332453f54b8f6284c6fdc46c3b2f6ed2aca5979f7a09f109d",
+        "astra": "6b2cf56cc2552a7020b05f84da1b8dada1cfa39adcb4364ca64adf3721edc155"
+      },
+      "2": {
+        "opus": "f70fa1dccf51bc5bdb7c3e8809ee7ab92ebdd8848ee1264b216443152296196a",
+        "astra": "c5123fdbf98e6452141b4f5f317e3f2a8b8f101d37c6f1ad54b4a109617fc23a"
+      },
+      "3": {
+        "opus": "55f7b7b0803d73c5543bb226def28a5ebe4d9b0d1ea68c1ea43b1dae4cdbd745",
+        "astra": "9b9942a21dcef808a47553ba5d2d4057c94875209ccf709afd1bf6c41f8a38fb"
+      }
+    },
+    "quotaEvidence": "318b494cddb735abd7b139f60b50ae4f143233beec88ee5442ec89c7924f4ab1"
   }
 }

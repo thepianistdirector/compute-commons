@@ -9,9 +9,14 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_trusted_entry_points():
     workflow = (ROOT / ".github/workflows/review-bound.yml").read_text()
     assert "pull_request_target" not in workflow
-    assert "workflow_run:" in workflow and "workflows: [CI]" in workflow
+    assert "workflow_run:" in workflow and "workflows: [CI, Review metadata]" in workflow
     assert "types: [completed]" in workflow and "issue_comment:" in workflow
-    assert "ref: ${{ github.event.repository.default_branch }}" in workflow
+    assert "ref: ${{ github.sha }}" in workflow
+    assert "actions: read" in workflow and workflow.count(": write") == 1
+    assert "download-artifact" not in workflow and "head_sha" not in workflow
+    metadata = (ROOT / ".github/workflows/review-metadata.yml").read_text()
+    assert "permissions: {}" in metadata and "types: [edited]" in metadata
+    assert "checkout" not in metadata and "write" not in metadata
     assert "persist-credentials: false" in workflow
     assert "statuses: write" in workflow and "contents: read" in workflow
     assert "pull-requests: read" in workflow

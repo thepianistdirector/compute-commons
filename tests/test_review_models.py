@@ -1,5 +1,6 @@
 """Exercise the actual review-bound script offline with synthetic events."""
 
+import hashlib
 import json
 import subprocess
 from pathlib import Path
@@ -27,16 +28,16 @@ def check(builder, reviewers, *, login="fixture", root=ROOT, event="opened", **o
     const {pr, comments, event} = JSON.parse(require('fs').readFileSync(0, 'utf8'));
     const comment = event.endsWith('comment');
     const context = {
-        repo: {owner: 'fixture', repo: 'local'}, runId: 10,
+        repo: {owner: 'fixture', repo: 'local'}, runId: 10, sha: 'b'.repeat(40),
         eventName: comment ? 'issue_comment' : 'workflow_run',
         payload: {
-            repository: {owner: {id: 1, login:'fixture'}},
+            repository: {default_branch: 'main', owner: {id: 1, login:'fixture'}},
             issue: {number: 1, pull_request:{}},
             workflow_run: {event:'pull_request',head_sha:pr.head.sha,pull_requests:[{number:1}]},
         },
     };
     const github = {rest: {
-        pulls: {get: async () => ({data: pr})},
+        pulls: {list: () => {}, get: async () => ({data: pr})},
         issues: {listComments: () => {}},
         repos: {
             getBranch: async () => ({data: {commit: {sha: 'b'.repeat(40)}}}),
@@ -44,7 +45,7 @@ def check(builder, reviewers, *, login="fixture", root=ROOT, event="opened", **o
                 ({data:{merge_base_commit:{sha:'b'.repeat(40)}}}),
             createCommitStatus: async status => console.log(JSON.stringify(status))
         }
-    }, paginate: async () => comments};
+    }, paginate: async fn => fn === github.rest.pulls.list ? [pr] : comments};
     const core = {setFailed: () => {process.exitCode = 1}, setOutput: () => {}};
     """
     approvals = []
@@ -62,7 +63,9 @@ def check(builder, reviewers, *, login="fixture", root=ROOT, event="opened", **o
         if i == 0:
             entry.update(overrides)
         approvals.append(entry)
+    description = f"Built-by: {builder}\nBuilt-by-effort: high"
     record = dict(
+        pr_body_sha256=hashlib.sha256(description.encode()).hexdigest(),
         repository="fixture/local",
         pr=1,
         base_ref="main",
@@ -75,8 +78,14 @@ def check(builder, reviewers, *, login="fixture", root=ROOT, event="opened", **o
         approvals=approvals,
     )
     body = "<!-- review-bound v2 -->\n" + json.dumps(record)
-    comments = [dict(user={"id": 1, "login": login}, body=body)]
-    pr = {"head": {"sha": HEAD}, "base": {"ref": "main"}}
+    when = "2026-12-12T00:00:00Z"
+    comments = [
+        dict(id=7, created_at=when, updated_at=when, user={"id": 1, "login": login}, body=body)
+    ]
+    pr = dict(
+        number=1, user={"id": 1}, body=description, head={"sha": HEAD},
+        base={"ref": "main", "repo": {"full_name": "fixture/local"}},
+    )
     pr["state"] = "closed" if event == "closed_comment" else "open"
     result = subprocess.run(
         ["node", "-e", harness + "\n(async () => {\n" + script + "\n})();"],
