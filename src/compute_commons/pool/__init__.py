@@ -1,13 +1,24 @@
 """Local decision support for a school batch. No worker or network access."""
 
+from .loan import replay, verify
 from .plan import Request, compare, inspect
 
-OPERATIONS = ("capacity.inspect", "job.simulate", "allocation.propose")
+OPERATIONS = (
+    "capacity.inspect",
+    "job.simulate",
+    "allocation.propose",
+    "loan.replay",
+    "loan.verify",
+)
 
 
 def operate(operation: str, request: dict) -> dict:
     if operation not in OPERATIONS:
         raise ValueError("Unknown operation")
+    if operation == "loan.replay":
+        return replay(request)
+    if operation == "loan.verify":
+        return verify(request)
     job = Request.parse(request)
     graph = inspect(job)
     data = dict(mode="simulation", nodes=graph, deadline_s=job.deadline_s)
