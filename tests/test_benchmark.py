@@ -250,3 +250,15 @@ def test_stub_cannot_claim_hardware():
             runner=lambda *_: 1,
             provenance="physical_hardware",
         )
+
+
+def test_one_unit_requires_an_explicit_opt_out_of_cancellation():
+    args = dict(
+        workload_id="one", workload_type="batch", mode="single_machine_baseline",
+        provenance="synthetic_local_process", hardware=_sample_hardware("cpu"),
+        input_payload={"items": [1]}, runner=lambda data, stop: len(data["items"]), trials=1,
+    )
+    with pytest.raises(ValueError, match="at least two units"):
+        run_benchmark(**args)
+    result = run_benchmark(**args, include_cancel_trial=False)
+    assert result.trials[0].units_processed == 1 and "cancel_ms" not in result.summary

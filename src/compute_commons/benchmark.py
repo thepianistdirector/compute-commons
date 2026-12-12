@@ -162,13 +162,16 @@ def run_benchmark(
         )
 
     if include_cancel_trial:
+        shortest = min(t.units_processed for t in recorded)
+        if shortest < 2:
+            raise ValueError("Need at least two units or include_cancel_trial=False")
         t_submit = time.perf_counter()
         if queue_hook is not None:
             queue_hook()
         t_dequeue = time.perf_counter()
         data = json.loads(serialized)
         # Request cancellation at a reproducible progress boundary inside the stub.
-        stop_after = max(1, min(t.units_processed for t in recorded) // 4)
+        stop_after = max(1, shortest // 4)
         t_cancel_start = None
 
         def request_stop(processed: int) -> bool:
@@ -180,9 +183,7 @@ def run_benchmark(
         t_start = time.perf_counter()
         units = runner(data, request_stop)
         t_cancel_done = time.perf_counter()
-        if t_cancel_start is None or not stop_after <= units < min(
-            t.units_processed for t in recorded
-        ):
+        if t_cancel_start is None or not stop_after <= units < shortest:
             raise ValueError("Stub did not stop early")
         cancel_ms = max(0.0, (t_cancel_done - t_cancel_start) * 1000.0)
         recorded.append(
