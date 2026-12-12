@@ -37,9 +37,31 @@ def check_export_race(page, address):
     page.route(endpoint, lambda route: route.fulfill(status=400, body="{}"), times=1)
     export.click()
     expect(error).to_contain_text("Could not analyze")
+    with page.expect_download() as retry:
+        export.click()
+    assert retry.value.suggested_filename == "school-brief.json"
+    expect(error).to_be_empty(timeout=500)
+    expect(page.locator("#status")).to_contain_text("6 s to spare")
     page.locator("#reset").click()
     expect(error).to_be_empty()
     expect(export).to_be_enabled()
+
+
+def check_reversed_exports(page):
+    endpoint = "**/v1/brief.export"
+    export = page.locator("#export")
+    pending = []
+    page.route(endpoint, lambda route: pending.append(route), times=1)
+    with page.expect_request(endpoint):
+        export.click()
+    with page.expect_download() as current:
+        export.click()
+    assert current.value.suggested_filename == "school-brief.json"
+    with page.expect_response(endpoint) as response:
+        pending.pop().fulfill(status=400, body="{}")
+    assert response.value.body() == b"{}"
+    page.evaluate("() => new Promise(done => requestAnimationFrame(done))")
+    expect(page.locator("#error")).to_be_empty(timeout=500)
 
 
 def check_late_preview(page, sample):
@@ -76,7 +98,9 @@ if __name__ == "__main__":
             browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
             page = browser.new_page()
             check_export_race(page, f"http://127.0.0.1:{app.server_port}")
+            check_reversed_exports(page)
             check_late_preview(page, sample)
+            print("Passed export retry, reversed responses and stale export and preview checks.")
             browser.close()
         finally:
             app.shutdown()
