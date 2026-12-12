@@ -97,6 +97,7 @@ def simulate(
     history = []
     blocked = {}
     cancelled_before_start = []
+    cancelled_before_retry = []
     results = {}
     reserved = Counter()
     tick = capacity = idle = 0
@@ -136,7 +137,8 @@ def simulate(
 
         for item in waiting.copy():
             if item[0].cancel_at == tick:
-                cancelled_before_start.append(item[0].name)
+                bucket = cancelled_before_start if item[1] == 1 else cancelled_before_retry
+                bucket.append(item[0].name)
                 waiting.remove(item)
 
         # This trace has no joins. An incompatible job cannot become eligible later.
@@ -193,6 +195,7 @@ def simulate(
         lost_slot_ticks=usage["lost"],
         cancelled_slot_ticks=usage["cancelled"],
         cancelled_before_start=cancelled_before_start,
+        cancelled_before_retry=cancelled_before_retry,
         idle_slot_ticks=idle,
     )
 

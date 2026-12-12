@@ -101,3 +101,11 @@ def test_cancel_before_dispatch_consumes_nothing():
     report = simulate([Job("stop", "A", 0, 3, cancel_at=0)])
     assert report["cancelled_before_start"] == ["stop"]
     assert report["available_slot_ticks"] == 0
+
+
+def test_cancelling_a_waiting_retry_preserves_the_failed_start():
+    jobs = [Job("lost", "A", 0, 5, retry=True, cancel_at=2), Job("busy", "B", 0, 4)]
+    report = simulate(jobs, loss_at=1)
+    assert report["attempts"][0]["outcome"] == "lost"
+    assert report["cancelled_before_start"] == []
+    assert report["cancelled_before_retry"] == ["lost"]
