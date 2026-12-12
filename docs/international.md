@@ -2,20 +2,17 @@
 
 A teacher needs the sum of the squares of 0 through 255. Split the numbers into eight independent tiles of 32. Each tile has to fit on one device. A job that cannot split must fit entirely on one machine. Adding RAM across hosts would give the teacher a false promise.
 
-## Try the proposed workflow
+## Read the simulation
 
-[Draft #32](https://github.com/thepianistdirector/compute-commons/pull/32) includes the seven simulation changes below. Use Python 3.11+ and uv from a checkout with the official repository as origin. Review the draft before running it. Use a new worktree.
+This is a worked example of the [proposed school simulator](https://github.com/thepianistdirector/compute-commons/pull/32). For a command available without the simulator, use the [file-based quickstart](../README.md). The remaining commands and exercises apply only to a reviewed checkout containing the pool module and the school, revoke and shortage examples. With Python 3.11+ and uv, run from that checkout’s root.
 
 ```sh
-git fetch origin refs/pull/32/head
-git worktree add --detach ../cc-school FETCH_HEAD
-cd ../cc-school
 uv run python -m compute_commons.pool allocation.propose examples/school.json
 uv run python examples/revoke.py | uv run python -m compute_commons.pool loan.verify -
 uv run python examples/shortage.py | uv run python -m compute_commons.pool regional.drill -
 ```
 
-The school CPU needs 48 seconds. The data center queues for 10 and needs another 24, including transfer. Neither meets the 20-second deadline. The simulated CPU, GPU, high-memory server and data center together finish in 15. Six remote tiles move 120 MiB over nine link-seconds. Links can overlap. Reduce bandwidth enough and sharing can lose. Declared watts times occupied seconds give an energy estimate. No physical efficiency follows from these inputs.
+The school CPU needs 48 seconds. The data center queues for 10 and needs another 24, including transfer. Neither meets the 20-second deadline. The simulated CPU, GPU, high-memory server and data center together finish in 15. Six remote tiles move 120 MiB over nine link-seconds. Links can overlap. Slower remote links can push the pool past its deadline. The planner can still use the local slot, so this exercise cannot demonstrate a slowdown against feasible local execution. Declared watts times occupied seconds give an energy estimate. No physical efficiency follows from these inputs.
 
 At second 4 the receipt channel disconnects. Dispatch and results still flow. At second 7 the campus takes its GPU back. Tile 3 restarts from zero on the data center. At second 18 the school gets **5,559,680 once**. Run `uv run python examples/revoke.py` to see the nine attempts. At second 22 a duplicate arrives. The school recalculates the charges. Verification expects `settled: true`. An identical replay is harmless. Delete an attempt and the accounts disagree. Both ledgers live in the same simulation. Real settlement needs independent custody and trusted inputs.
 
@@ -29,11 +26,11 @@ The [file workflow](https://github.com/thepianistdirector/compute-commons/pull/2
 
 ## Six review exercises
 
-Start on the simulation worktree above. Each exercise stands alone. Add one failing example in the named suite, keep changes in the simulation and run the given command. The links to the [published tasks](quests.md) identify future integration points. Keep their existing prerequisites and scopes.
+Use the simulator checkout described above. Each exercise stands alone. Add one failing example in the named suite, keep changes in the simulation and run the given command. The links to the [published tasks](quests.md) identify future integration points. Keep their existing prerequisites and scopes.
 
-### 1 · Find the break-even point
+### 1 · Find when transfers cost the school its deadline
 
-In [planning](https://github.com/thepianistdirector/compute-commons/pull/26), lower the remote transfer rates to 1 MiB/s. Compare the same eight tiles with the local baseline. Expect a missed deadline and no recommendation to submit. Restore the rates and require a pool recommendation. Use `uv run pytest tests/test_pool_plan.py`. CC-Q02 and CC-Q03 cover profiles and baseline measurements. Exclude device discovery.
+In [planning](https://github.com/thepianistdirector/compute-commons/pull/26), lower the remote transfer rates to 1 MiB/s. Compare the same eight tiles with the local baseline. Expect 32 seconds for the pool versus 48 locally. Both miss the deadline and the recommendation is `defer`. Restore the rates and require a pool recommendation. Use `uv run pytest tests/test_pool_plan.py`. CC-Q02 and CC-Q03 cover profiles and baseline measurements. Exclude device discovery.
 
 ### 2 · Enforce an owner's time and energy limits
 

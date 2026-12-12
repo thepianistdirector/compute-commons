@@ -62,3 +62,11 @@ def test_deadlines_and_extensions_survive_a_roadmap_edit():
     for command in ("allocation.propose", "loan.verify", "regional.drill"):
         assert f"compute_commons.pool {command}" in extensions
     assert "2036" in (ROOT / "README.md").read_text()
+
+
+def test_quickstart_does_not_switch_to_unmerged_branches():
+    for path in ("README.md", "docs/international.md"):
+        page = (ROOT / path).read_text()
+        assert "git fetch origin" not in page
+        assert "refs/pull/" not in page
+    assert "Main remains at" not in (ROOT / "PROGRESS.md").read_text()

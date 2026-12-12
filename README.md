@@ -2,7 +2,7 @@
 
 **Which job gets the last machine?** A lab has two idle computers. One team queues a night of evaluations. A machine disappears just as a second team needs a short run.
 
-On main you can check where each job fits and see every reason for a refusal. The next goal is a fair queue with a receipt for each attempt, so both teams can tell who got a turn and how much work was lost.
+The file-based check below shows where each job fits and explains each refusal. The project aims for a fair queue with a receipt for each attempt, so both teams can tell who got a turn and how much work was lost.
 
 [Try a placement](#try-it) · [Read the lab example](docs/lab.md) · [Find a first test](docs/quests.md) · [Tanduna](https://tanduna.com/projects/compute-commons)
 
@@ -25,31 +25,19 @@ Append `--json` to inspect the decision. Try `incompatible-70b-cuda.json` in the
 
 ## Can a school finish before class?
 
-A school has 20 seconds to finish a batch. Its CPU needs 48. Even the fastest single offer needs 34 with its queue and transfers. In the [draft simulator](https://github.com/thepianistdirector/compute-commons/pull/32), four machines split the work and finish in 15 simulated seconds. The phone stays out because of heat, battery and a metered connection. Reclaim the GPU and check how the pool still returns one result.
-
-[Run the school example](docs/international.md) · [Inspect the advisor](https://github.com/thepianistdirector/compute-commons/pull/29) · [Try the browser controls](https://github.com/thepianistdirector/compute-commons/pull/31)
+In the [worked school example](docs/international.md), a batch has a 20-second deadline. The CPU needs 48 simulated seconds and the fastest single offer needs 34. Four machines together finish in 15 including transfers. The phone stays out because of heat, battery and a metered connection. Follow the retry after the GPU owner withdraws. These are simulation inputs and results.
 
 The [2036 goal](ROADMAP.md) is a way for schools, labs and businesses to share spare capacity across borders. Owners choose the limits. A small borrower can check its share even during a shortage. These examples use invented profiles and costs.
 
 ## Give the second team a turn
 
-**Try the draft simulation** · [PR #23](https://github.com/thepianistdirector/compute-commons/pull/23) adds a replay on its own branch. From a clean checkout, use a separate worktree so your current files stay in place.
-
-```sh
-git fetch origin feat/lab-replay
-git worktree add --detach ../cc-replay FETCH_HEAD
-cd ../cc-replay
-uv run python -m compute_commons.lab
-uv run python -m compute_commons.lab --json
-```
-
-Look for B’s first start at tick 2 and A’s retry at tick 3. The JSON records both attempts, including the lost work. These ticks illustrate turn order. The CPU benchmark times a stub. To measure recovery, interrupt a running worker and time detection and restart separately. [Read the simulation rules](https://github.com/thepianistdirector/compute-commons/blob/feat/lab-replay/docs/replay.md).
+Follow the [lab queue on paper](docs/lab.md). Team B starts at tick 2 and A retries at tick 3. Count the lost work as well as the useful work. Ticks illustrate turn order. Recovery time needs separate observations of interruption, loss detection and restart.
 
 ![Illustration of an owner reclaiming a laptop during a shared run](docs/assets/tanduna/scene-reclaim.jpg)
 
-*Design illustration.* The [six demos](ROADMAP.md) work toward owner withdrawal, safe retries and evidence of fair service. Networked execution, durable queues, checkpoint recovery and physical performance results remain ahead.
+*Design illustration.* The [six demos](ROADMAP.md) work toward owner withdrawal, safe retries and evidence of fair service. The file check alone cannot demonstrate live execution, checkpoint recovery or physical performance.
 
-**First contribution** · Check [CC-Q02](https://github.com/thepianistdirector/compute-commons/issues/4) and [open PRs](https://github.com/thepianistdirector/compute-commons/pulls). Review the [fixture draft](https://github.com/thepianistdirector/compute-commons/pull/24). Change only the allowed license in a test copy of the laptop profile and verify that the refusal disappears. [Contribution guide](CONTRIBUTING.md) · [Progress](PROGRESS.md)
+**First contribution** · Check [CC-Q02](https://github.com/thepianistdirector/compute-commons/issues/4) and [open PRs](https://github.com/thepianistdirector/compute-commons/pulls). In a test copy of the Linux profile, allow the requested license. Verify that the license refusal disappears while the runtime refusal remains. [Contribution guide](CONTRIBUTING.md) · [Progress](PROGRESS.md)
 
 Only share machines with the owner's consent. Subscription sharing, pooled credentials and a public paid marketplace are out of scope.
 

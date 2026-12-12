@@ -2,13 +2,13 @@
 
 ## December 12, 2026 · simulation drafts
 
-Main remains at 00b8bbc. [The school walkthrough](docs/international.md) links a stack of seven proposed changes. They test planning, replay, offline review, advice, shared interfaces, a browser and a quota comparison. Their results describe one synthetic scenario. None of these drafts delivers a published quest or changes its claim.
+The proposals below were evaluated against commit 00b8bbc. [The school walkthrough](docs/international.md) links a stack of seven proposed changes. They test planning, replay, offline review, advice, shared interfaces, a browser and a quota comparison. Their results describe one synthetic scenario. None of these drafts delivers a published quest or changes its claim.
 
 ## December 11, 2026 · main at 00b8bbc
 
-[PR #13](https://github.com/thepianistdirector/compute-commons/pull/13) delivered CC-Q01. Its two sample nodes and three jobs support file-based admission. The baseline suite passed 20 tests. No worker, benchmark or queue has merged at this revision. The [tracker](https://github.com/thepianistdirector/compute-commons/issues/1) and initial issues record intent.
+[PR #13](https://github.com/thepianistdirector/compute-commons/pull/13) delivered CC-Q01. Its two sample nodes and three jobs support file-based admission. The baseline suite passed 20 tests. That revision contained no worker, benchmark or queue. The [tracker](https://github.com/thepianistdirector/compute-commons/issues/1) and initial issues record intent.
 
-The public project shows **0 of 40 complete**. CC-Q01 sits outside that denominator. All 40 read READY with no public claim at inspection. Check again before starting.
+The December 11 snapshot recorded **0 of 40 complete**. CC-Q01 sits outside that denominator. At that inspection all 40 were READY with no public claim. Later changes include new revisions of CC-Q06 and CC-Q66 and a claim on CC-Q80. Check again before starting.
 
 - The foundation publication retains CC-Q02–05. Its planning base is 753972b. The next four main commits left product code unchanged.
 - The second-generation quarter publication has 36 active tasks pinned to 00b8bbc. The [index](docs/quests.md) includes 16 prerequisites missing from structured links across 15 tasks. CC-Q74 and CC-Q75 both require merged CC-Q05. Only 02, 03, 04, 65 and 80 have no outstanding written dependencies.
