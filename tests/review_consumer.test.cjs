@@ -59,10 +59,20 @@ function fixture(record = receipt()) {
         const [left] = basehead.split('...');
         return {data: {merge_base_commit: {sha: left === target ? base : left}}};
       },
+      listCommitStatusesForRef: () => {},
       createCommitStatus: async s => statuses.push(s),
     },
   }};
-  github.paginate = async fn => fn === github.rest.pulls.list ? [pr] : comments;
+  github.paginate = async (fn,params) => {
+    if (fn === github.rest.pulls.list) return [pr];
+    if (fn === github.rest.issues.listComments) return comments;
+    if (fn === github.rest.repos.listCommitStatusesForRef) {
+      assert.equal(params.ref,pr.head.sha);
+      assert.equal(params.per_page,100);
+      return statuses.slice().reverse().map(s => ({...s,creator:{login:'github-actions[bot]'}}));
+    }
+    throw Error('Unexpected GitHub request');
+  };
   return {context, github, core, comments, pr, statuses, outputs, failures, comparisons};
 }
 
@@ -507,4 +517,163 @@ test('preflight distinguishes a human contributor from an owner or a declared mo
   assert.deepEqual(check(),b);
   pr.user={id:42};
   assert.throws(check);
+});
+
+function workflowSignal(f, event, branch, revision) {
+  f.context.eventName = 'workflow_run';
+  f.context.payload.workflow_run = {event, head_branch:branch, head_sha:revision,
+    head_repository:{full_name:binding.repository}};
+}
+
+for (const branch of ['main','topic/parent']) {
+  test('target advance invalidates an unchanged approved head on '+branch, async () => {
+    const f=fixture({...receipt(),base_ref:branch});
+    f.pr.base.ref=branch;
+    await run(f);
+    assert.equal(f.statuses.at(-1).state,'success');
+    const moved='f'.repeat(40);
+    if (branch==='main') f.context.sha=moved;
+    f.github.rest.repos.getBranch=async args=>({data:{commit:{sha:args.branch===branch?moved:target}}});
+    workflowSignal(f,'push',branch,moved);
+    await run(f);
+    assert.deepEqual(f.statuses.map(s=>s.state),['success','failure']);
+    assert.equal(f.statuses.at(-1).sha,head);
+    assert.match(f.statuses.at(-1).description,/Stale or mismatched receipt/);
+  });
+}
+
+test('a target notification reaches every matching open PR, including after a failed lookup',async ()=>{
+  const f=fixture();
+  const second={...f.pr,number:8,head:{sha:'d'.repeat(40)}};
+  const unrelated={...f.pr,number:9,base:{...f.pr.base,ref:'other'}};
+  const list=f.github.paginate;
+  f.github.paginate=async (fn,args)=>fn===f.github.rest.pulls.list ?
+    [f.pr,second,unrelated] : list(fn,args);
+  f.github.rest.pulls.get=async ({pull_number})=>{
+    if (pull_number===7) throw Error('Transient PR read failure');
+    assert.equal(pull_number,8);
+    return {data:second};
+  };
+  workflowSignal(f,'push','main',target);
+  await run(f);
+  assert.ok(f.failures.length);
+  assert.deepEqual(f.statuses.map(s=>s.sha),[second.head.sha]);
+  assert.equal(f.statuses[0].state,'failure');
+});
+
+test('parent PR completion wakes a stacked target even on pre-notifier branches',async ()=>{
+  const f=fixture();
+  f.pr.base.ref='topic';
+  workflowSignal(f,'pull_request','topic',base);
+  await run(f);
+  assert.deepEqual(f.statuses.map(s=>s.state),['failure']);
+  f.statuses.length=0;
+  f.context.payload.workflow_run.head_repository.full_name='fork/project';
+  await run(f);
+  assert.equal(f.statuses.length,0);
+});
+
+function removeObjection(f, action) {
+  const objection={...f.comments[0], id:999,
+    body:'<!-- review-bound v2 -->\n'+JSON.stringify({head_sha:f.pr.head.sha,verdict:'CHANGES'})};
+  const payload=f.context.payload;
+  payload.action=action;
+  payload.comment={...objection};
+  if (action==='edited') {
+    payload.changes={body:{from:objection.body}};
+    payload.comment.body='Withdrawn marker';
+    f.comments.push(payload.comment);
+  }
+}
+
+for (const action of ['deleted','edited']) {
+  test('owner objection '+action+' stays blocking across later clean evaluations',async ()=>{
+    for (const f of [fixture(),historical(22),historical(21)]) {
+      if (f.check) await f.check('success');
+      else await run(f);
+      assert.equal(f.statuses[0].state,'success');
+      removeObjection(f,action);
+      await run(f);
+      assert.equal(f.statuses.at(-1).state,'failure');
+      // Neither the triggering payload nor the objection remains in this new run.
+      delete f.context.payload.comment;
+      delete f.context.payload.changes;
+      delete f.context.payload.action;
+      workflowSignal(f,'pull_request','topic',f.pr.head.sha);
+      await run(f);
+      assert.deepEqual(f.statuses.map(s=>s.state),['success','failure','failure']);
+    }
+  });
+}
+
+test('an observed owner objection cannot disappear between two workflow runs',async ()=>{
+  const f=fixture();
+  await run(f);
+  f.comments.push({...f.comments[0],id:2,body:'<!-- review-bound v2 -->\n'+
+    JSON.stringify({head_sha:head,verdict:'CHANGES'})});
+  await run(f);
+  f.comments.pop();
+  await run(f);
+  assert.deepEqual(f.statuses.map(s=>s.state),['success','failure','failure']);
+});
+
+test('status history can veto but cannot grant or substitute for missing evidence',async ()=>{
+  const f=fixture();
+  const list=f.github.paginate;
+  f.github.paginate=async (fn,args)=>{
+    if (fn===f.github.rest.repos.listCommitStatusesForRef) throw Error('Unavailable history');
+    return list(fn,args);
+  };
+  await run(f);
+  assert.equal(f.statuses[0].state,'failure');
+  f.github.paginate=list;
+  f.statuses.push({context:'review-bound',state:'success',description:'Approved'});
+  f.comments.length=0;
+  await run(f);
+  assert.equal(f.statuses.at(-1).state,'failure');
+});
+
+test('normal discussion and non-owner edits cannot revoke genuine evidence',async ()=>{
+  const f=fixture();
+  removeObjection(f,'deleted');
+  f.context.payload.comment.user={id:808,login:'someone-else'};
+  await run(f);
+  f.context.payload.comment={user:f.pr.user,id:801,body:'Thanks for clarifying.'};
+  await run(f);
+  assert.deepEqual(f.statuses.map(s=>s.state),['success','success']);
+});
+
+test('appending authentic records to an incomplete historical pair remains possible',async ()=>{
+  const f=historical();
+  await f.check('success');
+  f.statuses.length=0;
+  const all=f.comments.splice(0);
+  for (const row of all) {
+    f.comments.push(row);
+    await run(f);
+  }
+  assert.deepEqual(f.statuses.map(s=>s.state),['failure','failure','success']);
+});
+
+test('fallback sweep invalidates a missed target change without refreshing valid statuses',async ()=>{
+  const f=fixture({...receipt(),base_ref:'legacy'});
+  f.pr.base.ref='legacy';
+  await run(f);
+  f.context.eventName='schedule';
+  await run(f);
+  assert.deepEqual(f.statuses.map(s=>s.state),['success']);
+  f.github.rest.repos.getBranch=async ({branch})=>({data:{commit:{sha:branch==='legacy'?base:target}}});
+  await run(f);
+  await run(f);
+  assert.deepEqual(f.statuses.map(s=>s.state),['success','failure']);
+});
+
+test('a delayed marked creation missing from the live conversation blocks later receipts',async ()=>{
+  const f=fixture();
+  removeObjection(f,'created');
+  await run(f);
+  f.context.payload.action='created';
+  f.context.payload.comment={id:1000,user:f.pr.user,body:'Ordinary discussion'};
+  await run(f);
+  assert.deepEqual(f.statuses.map(s=>s.state),['failure','failure']);
 });

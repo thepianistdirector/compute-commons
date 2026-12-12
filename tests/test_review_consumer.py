@@ -28,3 +28,15 @@ def test_consumer_and_preflight():
     subprocess.run(
         ["node", "--test", "tests/review_consumer.test.cjs"], cwd=ROOT, check=True, timeout=30
     )
+
+
+def test_target_wakeups_keep_branch_code_out_of_the_trusted_reader():
+    reader = (ROOT / ".github/workflows/review-bound.yml").read_text()
+    metadata = (ROOT / ".github/workflows/review-metadata.yml").read_text()
+    ci = (ROOT / ".github/workflows/ci.yml").read_text()
+    assert "workflow_run.event == 'push'" in reader
+    assert "  push:" not in reader
+    assert "  push:" in ci and "branches: [main]" in ci
+    assert "  push:" in metadata and "branches-ignore: [main]" in metadata
+    assert "permissions: {}" in metadata and "uses:" not in metadata
+    assert "  schedule:" in reader and "github.event_name == 'schedule'" in reader

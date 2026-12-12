@@ -43,9 +43,15 @@ def check(builder, reviewers, *, login="fixture", root=ROOT, event="opened", **o
             getBranch: async () => ({data: {commit: {sha: 'b'.repeat(40)}}}),
             compareCommitsWithBasehead: async () =>
                 ({data:{merge_base_commit:{sha:'b'.repeat(40)}}}),
+            listCommitStatusesForRef: () => {},
             createCommitStatus: async status => console.log(JSON.stringify(status))
         }
-    }, paginate: async fn => fn === github.rest.pulls.list ? [pr] : comments};
+    }, paginate: async fn => {
+        if (fn === github.rest.pulls.list) return [pr];
+        if (fn === github.rest.repos.listCommitStatusesForRef) return [];
+        if (fn === github.rest.issues.listComments) return comments;
+        throw Error('Unexpected GitHub request');
+    }};
     const core = {setFailed: () => {process.exitCode = 1}, setOutput: () => {}};
     """
     approvals = []
