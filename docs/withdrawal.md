@@ -17,3 +17,5 @@ The simulation produces 5,559,680 once at second 18. A missing tile means no fin
 Buffered rows drain in reverse order at reconnection before subsequent live entries. Both ledgers use one simulated trace. Agreement checks internal consistency only.
 
 The ledger key combines loan, job fingerprint, tile and attempt. Compare only against a trusted original trial. The checker replays that trial and cannot authenticate its origin. A settled account can describe incomplete work. The timestamps and power figures are simulated. This experiment models a single interrupted accounting link, without durable workers, signatures or cross-site trust.
+
+[Measure the cost of a local retry](recovery.md) with the same fixed arithmetic.
