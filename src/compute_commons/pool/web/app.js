@@ -195,13 +195,18 @@ async function start() {
     refresh();
   };
   el("download").onclick = () => save("school-run.json",receipt);
+  let exportId = 0;
   el("export").onclick = async () => {
-    const id = generation;
+    const plan = generation;
+    const id = ++exportId;
+    const current = () => plan === generation && id === exportId;
     try {
       const brief = await call("brief.export", scope);
-      if (id === generation) save("school-brief.json",brief);
+      if (!current()) return;
+      save("school-brief.json", brief);
+      put("error", "");
     } catch (error) {
-      if (id === generation) put("error", error.message);
+      if (current()) put("error", error.message);
     }
   };
   reset();

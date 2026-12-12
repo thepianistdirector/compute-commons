@@ -12,4 +12,4 @@ From this checkout, run `uv run python -m compute_commons.pool.workbench` and op
 
 ## Check a delayed export
 
-With Python Playwright and Chromium already available, run `PYTHONPATH=src python tests/workbench_browser.py` from the checkout root. The browser holds one export until a new deadline has produced a fresh plan. A late failure must leave the new plan alone. A failure for the current plan must show an error that Reset clears. The test uses only the loopback demo and synthetic inputs.
+With Python Playwright and Chromium already available, run `PYTHONPATH=src python tests/workbench_browser.py` from the checkout root. The browser holds one export until a new deadline has produced a fresh plan. A late failure must leave the new plan alone. A failure for the current plan must show an error. Retry without resetting and check that the download clears the error. If two exports overlap, only the latest may download a file or show an error. The test uses only the loopback demo and synthetic inputs.
